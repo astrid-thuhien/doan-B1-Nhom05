@@ -1,73 +1,63 @@
-project:
-  code: "B1"
-  group: "Nhom05"
-  title: "So dieu kien quyet dinh dieu gi"
+# Cấu hình Nhóm 05 — Đề tài B1: Số điều kiện quyết định điều gì
+chay_chung:
+  tol: 1.0e-6
+  max_iter_quet_kappa: 60000
+  max_iter_quet_n: 15000
+  seeds: [0, 1, 2, 3, 4]
+  ket_qua_dir: "results"
+  muc_tin_cay: 0.95
+  bootstrap_lap: 2000
 
-owners:
-  GD: "Nguyen Thao Anh"
-  CG: "Nguyen Thao Anh"
-  Nesterov: "Nguyen Thi Thu Hien"
-  L-BFGS: "Nguyen Thi Thu Hien"
+phan_cong:
+  gd_co_dinh: "NguyenThaoAnh"
+  cg: "NguyenThaoAnh"
+  nesterov: "NguyenThiThuHien"
+  lbfgs: "NguyenThiThuHien"
 
-common:
-  dtype: "float64"
-  tol: 1.0e-8
-  max_iter: 200000
-  x0_mode: "zeros"
-  seeds: [101, 102, 103, 104, 105, 106, 107, 108, 109, 110]
+tham_so_thuat_toan:
+  gd_che_do_buoc: "1_tren_L"
+  nesterov:
+    che_do_mu: "dung"
+  lbfgs:
+    maxcor: 10
 
-solvers:
-  GD:
-    step_rule: "1/L"
-  Nesterov:
-    step_rule: "1/L"
-    momentum_rule: "optimal"
-  CG:
-    method: "scipy_cg"
-  L-BFGS:
-    m: 10
-
-experiments:
-  quadratic_log:
-    n: 100
-    kappas: [10, 100, 1000, 10000]
-  quadratic_clustered:
-    n: 100
-    kappas: [100, 1000, 10000]
-    n_clusters: 3
+thi_nghiem_chinh:
+  n_mac_dinh: 80
+  kappa_list: [10, 50, 200, 1000, 3000]
+  n_list: [100, 200, 400, 800]
+  kappa_khi_quet_n: 100
+  gom_cum:
+    so_tri_rieng_lon: 5
+    do_nhieu_cum: 0.05
   ridge:
-    m_samples: 500
-    n_features: 100
-    scale_ratios: [1.0, 10.0, 100.0]
-    correlations: [0.0, 0.5, 0.9, 0.99]
-    lambdas: [1.0e-4, 1.0e-2, 1.0, 10.0]
+    m_ratio: 2.0
+    lam: 1.0
+    tuong_quan_rho: 0.9
+    do_lech_thang_list: [1.0, 5.0, 15.0, 40.0]
+    do_lech_thang_mac_dinh: 5.0
+    rho_khi_quet_n: 0.0   # giữ kappa ~30 ổn định theo n để tách chi phí mỗi bước khỏi hiệu ứng kappa tăng
+    nhieu_std: 0.1
   logistic:
-    m_samples: 500
-    n_features: 100
-    scale_ratios: [1.0, 10.0, 100.0]
-    lambdas: [1.0e-3, 1.0e-1, 1.0]
-    newton_ref_tol: 1.0e-13
-  size_sweep:
-    kappa: 1000
-    sizes_n: [50, 100, 200, 400, 800]
-  error_split:
-    n: 100
-    kappas: [100, 1.0e10]
-    tols: [1.0e-4, 1.0e-6, 1.0e-8, 1.0e-10, 1.0e-12]
-  counter_experiments:
-    cg_loss_orthogonality:
-      n: 100
-      kappas: [1.0e6, 1.0e7, 1.0e8]
-    nesterov_wrong_mu:
-      n: 100
-      kappa: 10000
-      mu_multipliers: [0.01, 1.0, 10.0]
+    m_ratio: 2.0
+    lam_list: [1.0, 0.1, 0.01]
+    do_lech_thang_mac_dinh: 10.0
+    tuong_quan_rho: 0.9
+    newton_tol: 1.0e-12
 
-uncertainty:
-  bootstrap_resamples: 1000
-  confidence_level: 0.95
-  bootstrap_seed: 2026
+thi_nghiem_nghich:
+  kich_thuoc_n: 80
+  kappa_cg_on_dinh: [1.0e2, 1.0e4, 1.0e6, 1.0e8]
+  max_iter_cg_on_dinh: 2000
+  tol_cg_on_dinh: 1.0e-6
+  nesterov_sai_mu:
+    kappa: 10000
+    he_so_mu: [0.01, 1.0, 10.0]
+    max_iter: 20000
 
-paths:
-  results_dir: "results"
-  main_csv: "results/ket_qua.csv"
+thi_nghiem_thao_anh:
+  tol_list: [1.0e-2, 1.0e-4, 1.0e-6, 1.0e-8]
+  kappa_quet_tol: [1.0e2, 1.0e4, 1.0e6]
+  max_iter_quet_tol: 60000
+  ridge_lech_thang_sai_so: [1.0e1, 1.0e3, 1.0e5, 1.0e7, 1.0e8]
+  ridge_lam_sai_so: 1.0e-12
+  n_ridge_sai_so: 40

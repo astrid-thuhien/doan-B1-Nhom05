@@ -1,3 +1,5 @@
+"""Điểm vào duy nhất chạy toàn bộ thực nghiệm Nhóm 05 — Đề tài B1.
+
 Chủ đề: Số điều kiện quyết định điều gì.
 Nhóm 05:
 - Nguyễn Thảo Anh (24110001): gd_co_dinh, cg; Bậc hai & Ridge (SVD); tách sai số,

@@ -100,7 +100,7 @@ Nguyễn Thị Thu Hiền & 24110016\\[5pt]
 \textbf{Tóm tắt phân công} (theo \texttt{report/phan\_cong.md}): Nguyễn Thảo Anh (\texttt{NguyenThaoAnh}) phụ trách các thuật toán \texttt{gd\_co\_dinh}, \texttt{cg}, các họ bài toán Bậc hai và Ridge (đối chứng SVD), tách nguồn sai số, hồi quy độ dốc và thí nghiệm nghịch; viết Mục 1, 3, 6 (thí nghiệm nghịch) và 7. Nguyễn Thị Thu Hiền (\texttt{NguyenThiThuHien}) phụ trách \texttt{nesterov}, \texttt{lbfgs}, họ bài toán \texttt{logistic\_l2} (đối chứng Newton), kho mã tái lập, đo chi phí theo $n$, mã tính khoảng tin cậy và kiểm thử; viết Mục 2, 4, 5, 6 (bảng quyết định) và 8. Nhãn ``phụ trách'' ở từng tiểu mục chỉ người cài đặt phần đó.
 
 \smallskip
-\textbf{Nguồn số liệu:} Mọi số đo lấy từ một lần chạy \texttt{scripts/run\_all.py -{}-config config.yaml} với cả 4 thuật toán và 5 hạt giống, lưu trong \texttt{results/}. \textbf{Kết quả chính của nhóm là Hình~\ref{fig:kappa}.}
+\textbf{Nguồn số liệu:} Các số đo lấy từ một lần chạy \texttt{scripts/run\_all.py -{}-config config.yaml} với cả 4 thuật toán và 5 hạt giống, lưu trong \texttt{results/}. Riêng phần so sánh bốn thuật toán ở $\kappa=10^6$ và $10^8$ (Mục~\ref{sec:quyetdinh}) được chạy bổ sung sau, lưu trong \texttt{results/so\_sanh\_kappa\_lon.csv}; báo cáo chỉ dùng số vòng và sai số của phần này, không so thời gian với lần chạy chính. \textbf{Kết quả chính của nhóm là Hình~\ref{fig:kappa}.}
 
 \section{Bài toán, dữ liệu và sự thật đối chứng}
 
@@ -390,24 +390,26 @@ $10^8$ & 261,8 & $7{,}61 \times 10^{-7}$ & $4{,}79 \times 10^{-1}$ \\
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=.64\textwidth]{hinh_thi_nghiem_nghich.png}
+\includegraphics[width=.56\textwidth]{hinh_thi_nghiem_nghich.png}
 \caption{Thí nghiệm nghịch của CG: số vòng vượt $n$ (trái), và phần dư đạt ngưỡng trong khi sai số nghiệm lớn dần (phải).}
 \label{fig:nghich}
 \end{figure}
 
+\textbf{Các thuật toán khác ở cùng mức $\kappa$} (\texttt{results/so\_sanh\_kappa\_lon.csv}, trần 60\,000 vòng). Dừng sớm ảo không chỉ xảy ra với CG. Ở $\kappa=10^6$ và $10^8$, L-BFGS báo hội tụ sau 2\,170 và 3\,850 vòng nhưng nghiệm còn sai 1,53\% và 35,6\%. Nesterov sai ít nhất (0,59\% và 4,06\%) nhưng cần 5\,225 và 31\,641 vòng, và được cho sẵn $\mu$ đúng. GD chạm trần ở cả hai mức.
+
 \textbf{Nesterov khi biết sai $\mu$ (\texttt{nesterov\_sai\_mu}, phụ trách: Nguyễn Thị Thu Hiền).} Ở $\kappa=10^4$, Nesterov với $\mu$ đúng cần 735,8 vòng; với $\hat\mu=0{,}01\mu$ cần 5\,201 vòng (quán tính thừa gây dao động), với $\hat\mu=10\mu$ cần 2\,485 vòng (quán tính thiếu). Đặc tính gây thua ở đây là sai lệch của $\mu$, không phải $\kappa$.
 
 \subsection{Bảng quyết định (phụ trách: Nguyễn Thị Thu Hiền)}
-Bảng~\ref{tab:quyetdinh} chỉ có giá trị trong phạm vi đã thử: ma trận đặc, $n\le800$, $\mathrm{tol}=10^{-6}$.
+Bảng~\ref{tab:quyetdinh} chỉ có giá trị trong phạm vi đã thử: ma trận đặc, $n\le800$, $\mathrm{tol}=10^{-6}$. Giữa dòng 5 và dòng 6 ($\kappa$ từ khoảng 50 đến 1000) là vùng chuyển tiếp; ngưỡng ở đó phụ thuộc máy và thư viện nên nhóm không kết luận. \textbf{Trả lời câu hỏi của đề tài:} số điều kiện quyết định số vòng của GD và Nesterov; với CG và L-BFGS nó chỉ cho một phần câu trả lời, phần còn lại nằm ở phân bố phổ.
 \begin{table}[!htb]
 \centering\footnotesize
-\begin{tabularx}{\textwidth}{@{}P{4.6cm}P{3.4cm}L@{}}
+\begin{tabularx}{\textwidth}{@{}P{4.4cm}P{2.9cm}L@{}}
 \toprule
 \textbf{Đặc tính đo được ($X$)} & \textbf{Chọn ($Y$)} & \textbf{Bằng chứng số liệu ($Z$)} \\
 \midrule
 1. Bài toán SPD, phổ gom cụm (dù $\kappa$ lớn) & \texttt{cg} & Độ dốc vòng lặp chỉ 0,101 ($R^2 =$ 0,634), hội tụ $100\%$; GD có độ dốc 0,934. Ở $\kappa=3000$, L-BFGS chậm hơn 8,2 lần. \\
 \addlinespace
-2\,$\star$. Bài toán SPD rất xấu điều kiện ($\kappa \ge 10^6$) & Không tin phần dư dừng \texttt{tol} $= 10^{-6}$ của \texttt{cg}; $n$ nhỏ thì giải trực tiếp & Mặc định phổ biến coi phần dư $< 10^{-6}$ là nghiệm chính xác, nhưng thực đo sai số nghiệm đạt 3,24\% ($\kappa=10^6$) và 47,9\% ($\kappa=10^8$). Giải trực tiếp ở $\kappa=10^6$ chỉ sai $1{,}0\times 10^{-11}$. \\
+2\,$\star$. Bài toán SPD rất xấu điều kiện ($\kappa \ge 10^6$) & Không tin phần dư dừng \texttt{tol} $= 10^{-6}$ của \texttt{cg} và \texttt{lbfgs}; $n$ nhỏ thì giải trực tiếp & Mặc định phổ biến coi phần dư $< 10^{-6}$ là nghiệm chính xác, nhưng thực đo sai số nghiệm của CG đạt 3,24\% ($\kappa=10^6$) và 47,9\% ($\kappa=10^8$), của L-BFGS là 1,53\% và 35,6\%. Giải trực tiếp ở $\kappa=10^6$ chỉ sai $1{,}0\times 10^{-11}$. \\
 \addlinespace
 3. Hồi quy Ridge lệch thang cực lớn (từ $10^7$, $\lambda=10^{-12}$), cần sai số dưới cỡ $10^{-9}$ & Giải qua SVD thay vì lập $X^\top X$ & Độ lệch tương đối giữa $\mathbf{w}_{\mathrm{normal}}$ và $\mathbf{w}_{\mathrm{SVD}}$ tăng từ $5{,}83 \times 10^{-14}$ lên $4{,}90 \times 10^{-9}$ khi độ lệch thang tăng tới $10^8$. \\
 \addlinespace
@@ -423,8 +425,6 @@ Bảng~\ref{tab:quyetdinh} chỉ có giá trị trong phạm vi đã thử: ma t
 \caption{Bảng quyết định dựa trên đặc tính đo được. Dấu $\star$: trường hợp lựa chọn mặc định phổ biến là sai.}
 \label{tab:quyetdinh}
 \end{table}
-
-Giữa dòng 5 và dòng 6 ($\kappa$ từ khoảng 50 đến 1000) là vùng chuyển tiếp; ngưỡng ở đó phụ thuộc máy và thư viện nên nhóm không kết luận. \textbf{Trả lời câu hỏi của đề tài:} số điều kiện quyết định số vòng của GD và Nesterov; với CG và L-BFGS nó chỉ cho một phần câu trả lời, phần còn lại nằm ở phân bố phổ.
 
 \section{Định lượng bất định}
 \label{sec:batdinh}
@@ -454,11 +454,11 @@ Chắc nhất là L-BFGS nhanh hơn CG trên Logistic, và CG nhanh hơn Nestero
 \section{Hạn chế, dự đoán sai và điều sẽ làm khác}
 \label{sec:hanche}
 
-\textbf{Đối chiếu với \texttt{report/du\_doan.md}.} Tệp dự đoán được giữ nguyên. Thiết lập chạy thật khác giả định trong tệp: $\mathrm{tol}=10^{-6}$ thay vì $10^{-8}$, $n=80$ thay vì $100$, quét chính dừng ở $\kappa=3000$ thay vì $10^4$, $\mathbf{x}_0$ của bài bậc hai là ngẫu nhiên thay vì $\mathbf{0}$, và phổ gom cụm có một cụm cùng 5 trị riêng lớn thay vì 3 cụm.
+\textbf{Đối chiếu với \texttt{report/du\_doan.md}.} Tệp dự đoán ghi ngày 17/12/2026, được commit ngày 21/12/2026 (\href{https://github.com/astrid-thuhien/doan-B1-Nhom05/commit/d67a44e}{\texttt{d67a44e}}) và không sửa từ đó. Số liệu đầu tiên trong \texttt{results/} được commit ngày 27/12/2026 (\texttt{43defdc}). Có thể kiểm tra bằng \texttt{git log -{}-follow -{}- report/du\_doan.md}. Thiết lập chạy thật khác giả định trong tệp: $\mathrm{tol}=10^{-6}$ thay vì $10^{-8}$, $n=80$ thay vì $100$, quét chính dừng ở $\kappa=3000$ thay vì $10^4$, $\mathbf{x}_0$ của bài bậc hai là ngẫu nhiên thay vì $\mathbf{0}$, và phổ gom cụm có một cụm cùng 5 trị riêng lớn thay vì 3 cụm.
 
 \begin{table}[!htb]
 \centering\footnotesize
-\begin{tabularx}{\textwidth}{@{}cP{6.2cm}LP{2.4cm}@{}}
+\begin{tabularx}{\textwidth}{@{}cP{5.7cm}LP{2.3cm}@{}}
 \toprule
  & \textbf{Dự đoán} & \textbf{Đo được} & \textbf{Kết luận} \\
 \midrule
@@ -468,7 +468,7 @@ D3 & Phổ gom cụm: CG giảm nhiều nhất, L-BFGS ít hơn, GD và Nesterov
 D4 & Lệch thang $s$ làm $\kappa$ tăng cỡ $s^2$ & $s$ từ 1 lên 40: $\kappa$ tăng 216 lần, không phải 1\,600 & Sai về bậc \\
 D5 & Tương quan càng cao, mọi thuật toán càng cần nhiều vòng & $s=5$: $\rho=0$ thì CG cần 31 vòng, L-BFGS 35,8; $\rho=0{,}9$ cả hai chỉ cần 12,2 vòng & Sai với CG và L-BFGS \\
 D6 & $\lambda$ tăng thì khoảng cách thu hẹp; ở $\kappa\approx10$, GD có thể không chậm hơn L-BFGS & Tỉ số vòng GD/L-BFGS giảm từ 343 ($\lambda=0{,}1$) còn 104 ($\lambda=1$). Ở $\kappa=10$, GD nhanh hơn ở 5/5 hạt giống & Đúng \\
-D7 & Logistic: L-BFGS cần ít vòng hơn CG & $\lambda=0{,}01$: L-BFGS 220,8 vòng, CG 210,6 & Sai \\
+D7 & Logistic: L-BFGS cần ít vòng hơn CG & L-BFGS so với CG: 34,8 và 36,2 vòng ($\lambda=1$); 88,6 và 76,8 ($\lambda=0{,}1$); 220,8 và 210,6 ($\lambda=0{,}01$) & Sai ở 2/3 mức $\lambda$ \\
 \bottomrule
 \end{tabularx}
 \caption{Đối chiếu bảy dự đoán với số đo.}
@@ -487,6 +487,7 @@ D7 & Logistic: L-BFGS cần ít vòng hơn CG & $\lambda=0{,}01$: L-BFGS 220,8 v
 \end{itemize}
 
 \textbf{Điều sẽ làm khác:} Bổ sung tiền điều kiện (preconditioning) cho CG ở $\kappa \ge 10^6$ để giảm số điều kiện hiệu dụng, từ đó giảm cả hiện tượng mất tính liên hợp lẫn dừng sớm ảo; và mở rộng kích cỡ $n$ lớn hơn khi đo riêng độ dốc $\kappa^{0{,}5}$ của CG.
+
 \smallskip
 {\footnotesize\textbf{Tài liệu.} [1] Y. Nesterov, \emph{Lectures on Convex Optimization}, 2nd ed., Springer, 2018. [2] J. Nocedal, S. J. Wright, \emph{Numerical Optimization}, 2nd ed., Springer, 2006. [3] D. C. Liu, J. Nocedal, ``On the limited memory BFGS method for large scale optimization'', \emph{Mathematical Programming}, 45, 503--528, 1989.\par}
 

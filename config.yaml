@@ -49,11 +49,14 @@ thi_nghiem_nghich:
   kappa_cg_on_dinh: [1.0e2, 1.0e4, 1.0e6, 1.0e8]
   max_iter_cg_on_dinh: 2000
   tol_cg_on_dinh: 1.0e-6
+  so_sanh_kappa_lon:
+    kappa: [1.0e6, 1.0e8]
+    max_iter: 60000
   nesterov_sai_mu:
     kappa: 10000
     he_so_mu: [0.01, 1.0, 10.0]
     max_iter: 20000
-
+    
 thi_nghiem_thao_anh:
   tol_list: [1.0e-2, 1.0e-4, 1.0e-6, 1.0e-8]
   kappa_quet_tol: [1.0e2, 1.0e4, 1.0e6]
@@ -61,7 +64,3 @@ thi_nghiem_thao_anh:
   ridge_lech_thang_sai_so: [1.0e1, 1.0e3, 1.0e5, 1.0e7, 1.0e8]
   ridge_lam_sai_so: 1.0e-12
   n_ridge_sai_so: 40
-
-    so_sanh_kappa_lon:
-    kappa: [1.0e6, 1.0e8]
-    max_iter: 60000

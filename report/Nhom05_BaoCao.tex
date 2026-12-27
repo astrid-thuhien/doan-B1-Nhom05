@@ -1,455 +1,496 @@
-% Báo cáo Nhóm 05, đề tài B1. Biên dịch bằng pdfLaTeX (chạy 2 lần), từ thư mục report/.
-%
-% CÁCH ĐỌC TỆP NÀY
-%  - \SL{khoá}      : một con số đo được, lấy từ so_lieu.tex. Sau khi chạy lại run_all.py, chạy
-%                     python scripts/tao_so_lieu_bao_cao.py rồi biên dịch lại, số tự cập nhật.
-%  - BẢN NHÁP / BẢN NỘP: ngay dưới \documentclass có dòng \nhaptrue. Đổi thành \nhapfalse thì
-%    mọi ô màu và vạch lề đánh dấu bản nháp biến mất, phần chữ còn lại giữ nguyên.
-%  - Ô xanh + vạch lề : bản nháp mục 1, 3, 6.2, 7 để Thảo Anh rà soát, sửa lại theo ý mình.
-%  - Ô vàng           : chỗ Thu Hiền tự viết (mục 8.3).
-\documentclass[10pt,a4paper]{article}
-\newif\ifnhap
-\nhaptrue   % <<< BẢN NỘP: đổi thành \nhapfalse
-\usepackage[T5]{fontenc}
+% BIÊN DỊCH: pdfLaTeX (Overleaf: Menu > Compiler > pdfLaTeX). XeLaTeX và LuaLaTeX không dùng cho tệp này.
+% Hình cần có cạnh tệp này: hinh_tach_sai_so.png, hinh_vong_lap_theo_kappa.png, hinh_chi_phi_theo_n.png,
+%   hinh_thi_nghiem_nghich.png; trang bìa dùng thêm logo_truong.png và logo_khoa.png (thiếu logo vẫn biên dịch được).
+\documentclass[11pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
-\usepackage[vietnamese]{babel}
+\usepackage[T5]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=2cm]{geometry}
-\usepackage{amsmath,amssymb}
-\usepackage{graphicx,booktabs,array,tabularx,multirow}
-\usepackage[table]{xcolor}
-\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage[vietnamese]{babel}
+\usepackage[a4paper,left=2.5cm,right=2cm,top=2.5cm,bottom=2.3cm,headheight=28pt,headsep=22pt,footskip=26pt]{geometry}
 \usepackage{enumitem}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\graphicspath{{./}{../results/}{results/}{images/}{figures/}}
+\usepackage{caption}
 \usepackage{titlesec}
-\usepackage[leftbars]{changebar}
-\titlespacing*{\section}{0pt}{9pt plus 2pt}{4pt}
-\titlespacing*{\subsection}{0pt}{7pt plus 2pt}{3pt}
-\titlespacing*{\paragraph}{0pt}{3pt}{.7em}
+\usepackage{fancyhdr}
+\usepackage{tikz}
 \usepackage[hidelinks]{hyperref}
-\graphicspath{{../results/}{results/}{./}}
-\setlist{nosep,leftmargin=1.4em}
-\setlength{\parskip}{3pt}
-\setlength{\emergencystretch}{2em}
-\setlength{\textfloatsep}{9pt plus 3pt}\setlength{\intextsep}{8pt plus 3pt}\setlength{\floatsep}{8pt plus 3pt}
+
+% ---------- Thông tin bìa: sửa ở đây ----------
+\newcommand{\tenmon}{Phương pháp số cho Khoa học Dữ liệu}
+\newcommand{\nhom}{Nhóm 05}
+\newcommand{\ngaynop}{TP. Hồ Chí Minh, ngày 27 tháng 12 năm 2026}
+
+% ---------- Đầu trang, chân trang ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Báo cáo Đồ án cuối kỳ}
+\fancyhead[R]{\small Trường Đại học Khoa học Tự nhiên – ĐHQG-HCM\\\tenmon}
+\fancyfoot[L]{\small\nhom}
+\fancyfoot[R]{\small Trang \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ---------- Tiêu đề mục, chú thích, danh sách ----------
+\titleformat{\section}{\raggedright\bfseries\fontsize{15.8}{19}\selectfont}{\thesection}{1.2em}{}
+\titleformat{\subsection}{\raggedright\bfseries\fontsize{13.1}{16}\selectfont}{\thesubsection}{1em}{}
+\titlespacing*{\section}{0pt}{9pt plus 4pt minus 2pt}{4pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{6pt plus 4pt minus 1pt}{2pt plus 1pt}
+\captionsetup{font=small,labelfont=bf,labelsep=colon,justification=centering,position=bottom,skip=5pt}
+\setlist[itemize]{label=\textbullet}
+\setlist{leftmargin=2.6em,labelsep=.6em,topsep=2pt,itemsep=2pt,parsep=0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt plus 2pt}
+\setlength{\emergencystretch}{3em}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
-
-\input{so_lieu}
-\makeatletter
-\newcommand{\SL}[1]{\@ifundefined{sl@#1}{\textcolor{red}{\textbf{THIẾU SỐ: \detokenize{#1}}}}{\csname sl@#1\endcsname}}
-\newcommand{\BANG}[1]{\csname sl@bang/#1\endcsname}
-\makeatother
-\setlength{\changebarwidth}{2pt}\setlength{\changebarsep}{6pt}
-\newcommand{\OMAU}[3]{\par\noindent\colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\footnotesize\textbf{[#2]} #3}}\par}
-% Phần nháp để Thảo Anh rà soát: \begin{NHAP}{điều cần xem} ... \end{NHAP}
-\newenvironment{NHAP}[1]{\ifnhap\OMAU{cyan!15}{Thảo Anh rà soát}{#1}\cbstart\fi}{\ifnhap\cbend\fi}
-\newcommand{\XACNHAN}[1]{\ifnhap\OMAU{yellow!45}{Thu Hiền viết}{#1}\fi}
-\newcommand{\norm}[1]{\lVert #1\rVert}
-\newcommand{\tep}[1]{\texttt{\detokenize{#1}}}
-
-\title{\vspace{-1.2cm}\textbf{Số điều kiện quyết định điều gì}\\[2pt]
-\large Đồ án cuối kỳ Phương pháp số cho Khoa học Dữ liệu, đề tài B1}
-\author{Nhóm 05: Nguyễn Thảo Anh (24110001), Nguyễn Thị Thu Hiền (24110016)}
-\date{}
+\setlength{\textfloatsep}{9pt plus 4pt minus 2pt}\setlength{\intextsep}{8pt plus 4pt minus 2pt}\setlength{\floatsep}{8pt plus 3pt minus 3pt}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}}
+\newcommand{\logo}[2]{\IfFileExists{#1}{\includegraphics[height=#2]{#1}}{\rule{0pt}{#2}}}
 
 \begin{document}
-\maketitle
 
-% =====================================================================
+% ==================== TRANG BÌA ====================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=1.6pt] ([xshift=45pt,yshift=-45.5pt]current page.north west) rectangle ([xshift=-45pt,yshift=45.5pt]current page.south east);
+  \draw[line width=.6pt] ([xshift=50pt,yshift=-50.5pt]current page.north west) rectangle ([xshift=-50pt,yshift=50.5pt]current page.south east);
+\end{tikzpicture}%
+\centering
+{\fontsize{13.1}{19.9}\selectfont
+ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH\\
+\textbf{TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN}\\
+KHOA TOÁN – TIN HỌC\par}
+\vspace{26pt}
+\logo{logo_truong.png}{96pt}\hspace{46pt}\logo{logo_khoa.png}{96pt}\par
+\vspace{42pt}
+\rule{.8\textwidth}{.6pt}\par
+\vspace{20pt}
+{\fontsize{18.9}{24}\selectfont Báo cáo Đồ án cuối kỳ\par}
+\vspace{12pt}
+{\bfseries\fontsize{15.8}{22}\selectfont Đề tài B1: Số điều kiện quyết định điều gì\par}
+\vspace{22pt}
+\rule{.8\textwidth}{1.2pt}\par
+\vspace{38pt}
+{\fontsize{13.1}{19.9}\selectfont
+\textbf{MÔN HỌC}\\
+\tenmon\\
+Lớp: 24TTH\quad–\quad\nhom\par}
+\vspace{44pt}
+\hspace*{-1.2cm}\begin{minipage}{.76\textwidth}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l@{\hspace{12pt}}l@{}}
+\textbf{Sinh viên thực hiện:} & \\
+Nguyễn Thảo Anh & 24110001\\
+Nguyễn Thị Thu Hiền & 24110016\\[5pt]
+\textbf{Giảng viên hướng dẫn:} & ThS. Hà Minh Tuấn
+\end{tabular}
+\end{minipage}\par
+\vfill
+\ngaynop\par
+\vspace{4pt}
+\end{titlepage}
+\setcounter{page}{1}
+
+% ==================== NỘI DUNG ====================
+\textbf{Tóm tắt phân công} (theo \texttt{report/phan\_cong.md}): Nguyễn Thảo Anh (\texttt{NguyenThaoAnh}) phụ trách các thuật toán \texttt{gd\_co\_dinh}, \texttt{cg}, các họ bài toán Bậc hai và Ridge (đối chứng SVD), tách nguồn sai số, hồi quy độ dốc và thí nghiệm nghịch; viết Mục 1, 3, 6 (thí nghiệm nghịch) và 7. Nguyễn Thị Thu Hiền (\texttt{NguyenThiThuHien}) phụ trách \texttt{nesterov}, \texttt{lbfgs}, họ bài toán \texttt{logistic\_l2} (đối chứng Newton), kho mã tái lập, đo chi phí theo $n$, mã tính khoảng tin cậy và kiểm thử; viết Mục 2, 4, 5, 6 (bảng quyết định) và 8. Nhãn ``phụ trách'' ở từng tiểu mục chỉ người cài đặt phần đó.
+
+\smallskip
+\textbf{Nguồn số liệu:} Mọi số đo lấy từ một lần chạy \texttt{scripts/run\_all.py -{}-config config.yaml} với cả 4 thuật toán và 5 hạt giống, lưu trong \texttt{results/}. \textbf{Kết quả chính của nhóm là Hình~\ref{fig:kappa}.}
+
 \section{Bài toán, dữ liệu và sự thật đối chứng}
-\noindent Báo cáo đi theo khung của đồ án: dựng bài toán và đối chứng (mục 1); ghi dự đoán trước khi chạy và đối chiếu lại (mục 8); chạy bốn phương án trong cùng điều kiện (mục 2); đo sai số, chi phí và bậc độ phức tạp (mục 3, 4); giải thích, lập bảng quyết định và làm thí nghiệm nghịch (mục 5, 6); định lượng bất định (mục 7). Kết quả chính là Hình~\ref{fig:kappa}.
 
-\begin{NHAP}{Nháp mục 1. Kiểm lại công thức và lý do chọn đối chứng theo \tep{src/bai_toan.py}.}
-\textbf{Câu hỏi.} Lý thuyết nói số vòng lặp của hạ gradient tỉ lệ với số điều kiện $\kappa$, còn phương pháp gia tốc chỉ tỉ lệ với $\sqrt\kappa$. Chúng tôi kiểm chứng hai cận này, và hỏi thêm khi nào $\kappa$ \emph{không} đủ để dự đoán chi phí. Ký hiệu: $n$ là số ẩn; $L$ và $\mu$ là trị riêng lớn nhất và nhỏ nhất của Hessian; $\kappa=L/\mu$; $x^\ast$ là nghiệm đối chứng. Mọi dữ liệu do nhóm tự sinh từ 5 hạt giống cố định, tính ở \texttt{float64}.
+Trong toàn bộ thí nghiệm, mô hình và dữ liệu là biến cố định; biến độc lập là lựa chọn thuật toán tối ưu số học. Nhóm dựng 4 họ bài toán có đặc tính số học điều khiển được thông qua hạt giống ngẫu nhiên trong \texttt{config.yaml} (không dùng dữ liệu ngoài).
 
-\textbf{Bậc hai, phổ đặt sẵn.} $f(x)=\frac12x^\top Ax-b^\top x$ với $A=Q\Lambda Q^\top$, $Q$ trực giao ngẫu nhiên. Vì tự chọn $\Lambda$ nên chúng tôi điều khiển $\kappa$ trực tiếp. \emph{Phổ trải đều}: trị riêng cách đều trên thang log trong $[1,\kappa]$. \emph{Phổ gom cụm}: 5 trị riêng lớn, từ 10 đến $\kappa$, các trị riêng còn lại nằm trong $[1;\,1{,}05]$. Hai họ có cùng $\kappa$ mà khác phân bố, nên tách được ảnh hưởng của $\kappa$ khỏi ảnh hưởng của phổ. \emph{Đối chứng}: chọn trước $x^\ast$ rồi đặt $b=Ax^\ast$, nên đáp số đúng được biết trước tới mức làm tròn khi tính $b$.
+\subsection{Hàm bậc hai SPD với phổ trải đều (phụ trách: Nguyễn Thảo Anh)}
+Hàm mục tiêu có dạng:
+\begin{equation}
+f(\mathbf{x}) = \frac{1}{2}\mathbf{x}^\top A\mathbf{x} - \mathbf{b}^\top\mathbf{x}, \qquad A = Q\Lambda Q^\top,
+\end{equation}
+trong đó $Q \in \mathbb{R}^{n \times n}$ là ma trận trực giao ngẫu nhiên sinh từ phân rã QR (có chỉnh dấu đường chéo của $R$ theo phân phối Haar), và $\Lambda = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$ với các trị riêng trải đều theo thang log từ $\lambda_{\min} = \mu = 1$ đến $\lambda_{\max} = L = \kappa$. Do đó số điều kiện của Hessian được đặt trực tiếp bằng $\kappa(A) = L/\mu = \kappa$. Nghiệm đúng $\mathbf{x}^\star$ được sinh ngẫu nhiên trước, rồi tính vế phải $\mathbf{b} = A\mathbf{x}^\star$ để tránh phải giải ngược ma trận khi sinh đề. Nghiệm giải trực tiếp $\mathbf{x}_{\mathrm{solve}} = \operatorname{solve}(A, \mathbf{b})$ được lưu riêng nhằm tách sai số làm tròn của bộ giải trực tiếp khỏi sai số dừng của thuật toán lặp.
 
-\textbf{Ridge lệch thang.} $f(w)=\frac1{2m}\norm{Xw-y}_2^2+\frac\lambda2\norm{w}_2^2$ với $m=2n$, $\lambda=1$. Mỗi đặc trưng gồm một nhân tố chung và một phần riêng, tương quan $\rho=0{,}9$, rồi nhân với một thang trải đều theo log từ 1 đến $s$. Tăng $s$ từ 1 đến 40 làm $\kappa$ tăng từ \SL{kappa/ridge/1} lên \SL{kappa/ridge/40}. \emph{Đối chứng}: bình phương tối thiểu bằng SVD trên hệ mở rộng $\big[X/\sqrt m;\ \sqrt\lambda I\big]$. Cách này không lập $X^\top X$ nên không bình phương số điều kiện của $X$.
+\subsection{Hàm bậc hai SPD với phổ gom cụm (phụ trách: Nguyễn Thảo Anh)}
+Cấu trúc hàm giống mục trên nhưng phổ trị riêng gồm $n - k_{\mathrm{lon}}$ trị riêng gom sát quanh $1$ (trong $[1,\, 1 + \delta]$ với $\delta = 0{,}05$) và chỉ $k_{\mathrm{lon}} = 5$ trị riêng lớn trải theo thang log lên tới $\kappa$. Bài toán này có số điều kiện $\kappa$ lớn như phổ trải đều nhưng đa số trị riêng tập trung thành một cụm, dùng để kiểm chứng khả năng khai thác cấu trúc phổ của Gradient liên hợp (CG).
 
-\textbf{Logistic $L_2$.} Đây là họ duy nhất không phải bậc hai:
-\[
-f(w)=\frac1m\sum_{i=1}^m\Big[\ln\!\big(1+e^{x_i^\top w}\big)-y_i\,x_i^\top w\Big]+\frac\lambda2\norm{w}_2^2,\qquad
-H(w)=\frac1mX^\top DX+\lambda I,\quad D=\mathrm{diag}\big(p_i(1-p_i)\big),
-\]
-với $p_i=1/(1+e^{-x_i^\top w})$; $X$ sinh như Ridge với $s=10$. Vì $p_i(1-p_i)\le\frac14$ nên $\mu=\lambda$ và $L=\sigma_{\max}(X)^2/(4m)+\lambda$ là hai cận đúng với mọi $w$. Ba mức $\lambda=1;\,0{,}1;\,0{,}01$ cho cận $\kappa$ trung bình \SL{kappa/log/1}; \SL{kappa/log/0.1}; \SL{kappa/log/0.01}. \emph{Đối chứng}: bài toán không có công thức nghiệm, nên $w^\ast$ được tính bằng Newton có lùi bước. Newton dừng sau \SL{newton/min}--\SL{newton/max} bước với $\norm{\nabla f(w^\ast)}/\norm{\nabla f(0)}\le$ \SL{newton/grad}, chặt hơn ngưỡng dừng của các thuật toán khoảng sáu bậc.
-\end{NHAP}
+\subsection{Hồi quy Ridge lệch thang và tương quan mạnh (phụ trách: Nguyễn Thảo Anh)}
+Hàm mục tiêu:
+\begin{equation}
+f(\mathbf{w}) = \frac{1}{2m}\|X\mathbf{w} - \mathbf{y}\|_2^2 + \frac{\lambda}{2}\|\mathbf{w}\|_2^2, \qquad \lambda > 0.
+\end{equation}
+Ma trận đặc trưng $X \in \mathbb{R}^{m \times n}$ ($m = 2n$) được tạo với hệ số tương quan $\rho = 0{,}9$ giữa các cột và nhân với dải thang đo từ $1$ đến $s_{\max}$. Các trị riêng của Hessian $H_f = \frac{1}{m}X^\top X + \lambda I$ được tính chính xác qua giá trị kỳ dị $\sigma_i$ của $\frac{1}{\sqrt{m}}X$: $L = \sigma_1^2 + \lambda$ và $\mu = \sigma_{\min}^2 + \lambda$. Với $\lambda=1$, tăng $s_{\max}$ từ 1 đến 40 làm $\kappa$ tăng từ 68,3 lên 14\,740.
+\begin{itemize}
+    \item \textbf{Sự thật đối chứng SVD ($\mathbf{w}^\star$):} ghép hệ mở rộng $\left[\begin{smallmatrix} X/\sqrt{m} \\ \sqrt{\lambda}I \end{smallmatrix}\right]\mathbf{w} \approx \left[\begin{smallmatrix} \mathbf{y}/\sqrt{m} \\ \mathbf{0} \end{smallmatrix}\right]$ và giải bằng \texttt{np.linalg.lstsq(..., rcond=None)} để tránh lập tường minh $X^\top X$ (vốn làm bình phương số điều kiện $\kappa(X)$).
+    \item \textbf{Đối chứng phương trình chuẩn ($\mathbf{w}_{\mathrm{normal}}$):} cố tình giải qua $H_f = \frac{1}{m}X^\top X + \lambda I$ bằng \texttt{np.linalg.solve} để đo riêng sai số làm tròn khi bình phương số điều kiện trong Mục~\ref{sec:saiso}.
+\end{itemize}
 
-% =====================================================================
+\subsection{Hồi quy Logistic $L_2$ (phụ trách: Nguyễn Thị Thu Hiền)}
+Đây là họ duy nhất không phải bậc hai. Với $p_i = 1/(1+e^{-\mathbf{x}_i^\top\mathbf{w}})$ và nhãn $y_i\in\{0,1\}$:
+\begin{equation}
+f(\mathbf{w})=\frac1m\sum_{i=1}^m\Big[\ln\!\big(1+e^{\mathbf{x}_i^\top\mathbf{w}}\big)-y_i\,\mathbf{x}_i^\top\mathbf{w}\Big]+\frac\lambda2\|\mathbf{w}\|_2^2,\qquad
+H(\mathbf{w})=\frac1mX^\top \operatorname{diag}\!\big(p_i(1-p_i)\big)X+\lambda I .
+\end{equation}
+$X$ sinh như Ridge với $s_{\max}=10$. Vì $0<p_i(1-p_i)\le\frac14$ nên $\mu=\lambda$ và $L=\frac{1}{4m}\|X\|_2^2+\lambda$ là hai cận đúng với mọi $\mathbf{w}$. Ba mức $\lambda=1;\,0{,}1;\,0{,}01$ cho cận $\kappa$ trung bình 373; 3\,720; 37\,190. \textbf{Sự thật đối chứng:} bài toán không có công thức nghiệm nên $\mathbf{w}^\star$ được tính bằng Newton có lùi bước ở \texttt{float64}. Newton dừng sau 4--7 bước, với $\|\nabla f(\mathbf{w}^\star)\|_2/\|\nabla f(\mathbf{0})\|_2$ không quá $9{,}0\times 10^{-13}$, chặt hơn ngưỡng dừng của bốn thuật toán khoảng sáu bậc.
+
 \section{Các phương án số học được so sánh}
 \label{sec:phuongan}
 
-Bốn thuật toán đều chỉ dùng giá trị hàm và gradient $g(x)=\nabla f(x)$. Chúng khác nhau ở một điểm: \emph{dùng bao nhiêu thông tin từ các vòng trước để chọn bước đi tiếp theo}. Bảng~\ref{tab:phuongan} tóm tắt cơ chế, nguồn cài đặt và người phụ trách.
-
-\begin{table}[!htb]
-\centering\small
-\caption{Bốn phương án. SciPy phiên bản 1.18.1, NumPy 2.5.4 (\tep{results/env_info.json}).}
-\label{tab:phuongan}
-\begin{tabularx}{\textwidth}{@{}P{2.0cm}LP{2.4cm}P{4.4cm}P{1.75cm}@{}}
-\toprule
-Phương án & Thông tin mang theo giữa các vòng & Cần biết trước & Cài đặt & Phụ trách \\
-\midrule
-Hạ gradient (GD) & Không có, chỉ dùng gradient hiện tại & $L$ & Tự cài, \tep{src/thuat_toan.py} & Thảo Anh \\
-Nesterov & Một bước đi trước đó (quán tính) & $L$ và $\mu$ & Tự cài, \tep{src/thuat_toan.py} & Thu Hiền \\
-Gradient liên hợp (CG) & Một hướng đi trước đó, chỉnh để liên hợp theo $A$ & Không & \tep{scipy.sparse.linalg.cg}; riêng Logistic: \tep{scipy.optimize.minimize}, \tep{method="CG"} & Thảo Anh \\
-L-BFGS & $m=10$ cặp (hiệu nghiệm, hiệu gradient) gần nhất & Không & \tep{scipy.optimize.minimize}, \tep{method="L-BFGS-B"}, không đặt biên & Thu Hiền \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\paragraph{Hạ gradient bước cố định.} $x_{k+1}=x_k-\frac1L g(x_k)$. Bước $1/L$ an toàn cho hướng cong nhất, nhưng quá ngắn cho hướng phẳng nhất: sau mỗi vòng, thành phần sai số theo trị riêng $\mu$ chỉ co lại $1-1/\kappa$ lần. Vì vậy số vòng tỉ lệ với $\kappa$.
-
-\paragraph{Gia tốc Nesterov.} Thuật toán giữ thêm một dãy điểm $y_k$ và cộng quán tính với hệ số cố định $\beta$~\cite{nesterov}:
-\[
-x_{k+1}=y_k-\tfrac1L\, g(y_k),\qquad
-y_{k+1}=x_{k+1}+\beta\,(x_{k+1}-x_k),\qquad
-\beta=\frac{\sqrt\kappa-1}{\sqrt\kappa+1}.
-\]
-Trên hướng phẳng, các bước liên tiếp cùng chiều nên quán tính cộng dồn; trên hướng cong, chúng đổi dấu nên triệt tiêu bớt. Tốc độ co lý thuyết trở thành cỡ $1-1/\sqrt\kappa$ mỗi vòng, nên số vòng tỉ lệ với $\sqrt\kappa$. Cái giá là phải biết $\mu$ để tính $\beta$. Mỗi vòng chỉ tính gradient một lần, tại $y_k$, nên tiêu chuẩn dừng cũng được kiểm tra tại $y_k$ và $y_k$ là nghiệm trả về.
-
-\paragraph{Gradient liên hợp.} Với hàm bậc hai, CG chọn hướng mới liên hợp với mọi hướng cũ theo $A$, nên không phá kết quả đã đạt được. Sau $k$ vòng, nó cho nghiệm tốt nhất trong không gian Krylov bậc $k$. Hai hệ quả~\cite{nocedal}: sai số không vượt quá cận cỡ $\big(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\big)^k$; và nếu $A$ chỉ có $r$ trị riêng khác nhau thì trong số học chính xác, CG dừng sau tối đa $r$ vòng. Như vậy CG phụ thuộc \emph{cả phân bố phổ}, không chỉ $\kappa$. Với Logistic, Hessian thay đổi theo $w$ nên chúng tôi dùng bản phi tuyến có tìm theo đường.
-
-\paragraph{L-BFGS.} Thuật toán dùng $m$ cặp hiệu $\Delta x_i=x_{i+1}-x_i$, $\Delta g_i=g_{i+1}-g_i$ gần nhất để xấp xỉ nghịch đảo Hessian mà không lập ma trận~\cite{liu}, rồi tìm theo đường để chọn độ dài bước. Nhờ học được độ cong từ gradient, nó không cần biết $L$ hay $\mu$, và dùng được khi Hessian thay đổi. Với $m$ hữu hạn, nó quên thông tin cũ, nên không có bảo đảm kiểu ``tối đa $r$ vòng'' như CG.
-
-\paragraph{Điều kiện so sánh chung.} Mọi thuật toán chạy trên cùng dữ liệu, cùng điểm xuất phát, cùng \texttt{float64}, BLAS một luồng, và dừng theo cùng một tiêu chuẩn:
+Cả 4 thuật toán đều được ép dùng chung một tiêu chuẩn dừng dựa trên chuẩn 2 tương đối của gradient, với $\mathrm{tol}=10^{-6}$ nếu không nói khác:
 \begin{equation}
-\norm{g(x_k)}_2\le \varepsilon\,\norm{g(x_0)}_2,\qquad \varepsilon=10^{-6}.
+\frac{\|\nabla f(\mathbf{x}_k)\|_2}{\|\nabla f(\mathbf{x}_0)\|_2} \le \mathrm{tol}.
 \label{eq:dung}
 \end{equation}
-Chúng tôi chọn chuẩn gradient vì nó tính được mà không cần biết $x^\ast$, và vì tỉ số không đổi khi nhân hàm mục tiêu với một hằng số. SciPy có tiêu chuẩn dừng riêng, nên với L-BFGS chúng tôi tắt hai ngưỡng của thư viện (\tep{ftol=0}, \tep{gtol=0}) và tự kiểm tra~\eqref{eq:dung} sau mỗi vòng; với CG phi tuyến, ngưỡng thư viện được siết lại để không dừng sớm hơn~\eqref{eq:dung}. Có một điểm không cân bằng cần nói rõ: GD được cho sẵn $L$, Nesterov được cho sẵn cả $L$ và $\mu$, đều là giá trị chính xác, và thời gian tính hai hằng số này \emph{không} nằm trong thời gian đo.
-
-% =====================================================================
-\section{Độ chính xác: sai số đo được và nguồn gốc}
-\begin{NHAP}{Nháp mục 3. Kiểm lại ba nguồn sai số và cách giải thích phần Ridge theo \tep{src/do_dac.py}.}
-Sai số báo cáo là sai số tương đối của nghiệm, $\norm{x-x^\ast}/\norm{x^\ast}$. Gọi $x_s$ là nghiệm giải trực tiếp bằng \tep{numpy.linalg.solve}. Vì $x_s$ không có sai số dừng, hiệu $x-x^\ast$ tách được thành hai phần đo riêng:
-\[
-x-x^\ast=\underbrace{(x-x_s)}_{\text{sai số tối ưu: dừng sớm}}+\underbrace{(x_s-x^\ast)}_{\text{sai số làm tròn}} .
-\]
-Hai đại lượng lý thuyết để đối chiếu: cận trên $\kappa\cdot\norm{g(x)}/\norm b$ cho sai số tổng, và cỡ $\kappa\cdot\epsilon_{\text{máy}}$ cho sai số làm tròn, với $\epsilon_{\text{máy}}=2{,}2\cdot10^{-16}$.
 
 \begin{table}[!htb]
-\centering\small
-\caption{Hai nguồn sai số của CG trên phổ trải đều, $n=80$, $\varepsilon=10^{-6}$, trung bình 5 hạt giống (\tep{results/tach_sai_so.csv}).}
-\label{tab:nguon}
-\begin{tabular}{@{}lccccc@{}}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llll}
 \toprule
-$\kappa$ & $10$ & $10^3$ & $10^4$ & $10^6$ & $10^8$\\
+\textbf{Mã phương án} & \textbf{Nguồn cài đặt} & \textbf{Chi phí / bước} & \textbf{Phụ trách} \\
 \midrule
-Sai số tối ưu & \SL{ng/1e+01/tu} & \SL{ng/1e+03/tu} & \SL{ng/1e+04/tu} & \SL{ng/1e+06/tu} & \SL{ng/1e+08/tu}\\
-Cận trên $\kappa\cdot\norm{g}/\norm b$ & \SL{ng/1e+01/can} & \SL{ng/1e+03/can} & \SL{ng/1e+04/can} & \SL{ng/1e+06/can} & \SL{ng/1e+08/can}\\
-\addlinespace
-Sai số làm tròn & \SL{ng/1e+01/lt} & \SL{ng/1e+03/lt} & \SL{ng/1e+04/lt} & \SL{ng/1e+06/lt} & \SL{ng/1e+08/lt}\\
-Cỡ lý thuyết $\kappa\,\epsilon_{\text{máy}}$ & \SL{ng/1e+01/san} & \SL{ng/1e+03/san} & \SL{ng/1e+04/san} & \SL{ng/1e+06/san} & \SL{ng/1e+08/san}\\
+\texttt{gd\_co\_dinh} (GD) & Tự cài (\texttt{src/thuat\_toan.py}) & 1 matvec, $O(n)$ bộ nhớ & \texttt{NguyenThaoAnh} \\
+\texttt{cg} (CG) & SciPy (\texttt{cg} / \texttt{minimize("CG")}) & 1 matvec, $O(n)$ bộ nhớ & \texttt{NguyenThaoAnh} \\
+\texttt{nesterov} & Tự cài (\texttt{src/thuat\_toan.py}) & 1 matvec, $O(n)$ bộ nhớ & \texttt{NguyenThiThuHien} \\
+\texttt{lbfgs} (L-BFGS) & SciPy (\texttt{minimize("L-BFGS-B")}) & Từ 2 matvec, $O(mn)$ bộ nhớ & \texttt{NguyenThiThuHien} \\
 \bottomrule
 \end{tabular}
+\caption{Tổng hợp 4 thuật toán tối ưu của Nhóm 05. SciPy 1.18.1, NumPy 2.5.4 (\texttt{results/env\_info.json}).}
+\label{tab:phuongan}
 \end{table}
 
-\textbf{Sai số dừng chiếm gần như toàn bộ.} Trong Bảng~\ref{tab:nguon}, sai số tối ưu lớn hơn sai số làm tròn ít nhất tám bậc độ lớn. Cả hai cùng tăng theo $\kappa$, và cùng nằm dưới đại lượng lý thuyết tương ứng. Cận trên đúng ở cả \SL{can/so} lượt chạy có tính cận. Quét $\varepsilon$ cho cùng kết luận: ở $\kappa=100$, siết $\varepsilon$ từ $10^{-6}$ xuống $10^{-8}$ làm sai số của CG giảm từ \SL{qt/cg/1e+02/1e-06} xuống \SL{qt/cg/1e+02/1e-08}, tức gần 100 lần. Nếu làm tròn là nguồn chính thì sai số đã không giảm theo $\varepsilon$.
+\subsection{Hạ gradient bước cố định (\texttt{gd\_co\_dinh}, phụ trách: Nguyễn Thảo Anh)}
+Quy tắc cập nhật: $\mathbf{x}_{k+1} = \mathbf{x}_k - \alpha \nabla f(\mathbf{x}_k)$ với bước học $\alpha = 1/L$ trong mọi thí nghiệm (mã nguồn có thêm lựa chọn $\alpha = 2/(L+\mu)$ nhưng không dùng). Với hàm bậc hai lồi mạnh, cận hội tụ tuyến tính cho số vòng lặp tỉ lệ với $O(\kappa \log(1/\mathrm{tol}))$. Thuật toán chỉ dùng thông tin bậc nhất cục bộ: bước $1/L$ vừa đủ cho hướng cong nhất nhưng quá ngắn cho hướng phẳng nhất, nơi sai số mỗi vòng chỉ co lại $1-1/\kappa$ lần, nên tiến rất chậm dọc thung lũng hẹp khi $\kappa$ lớn.
+
+\subsection{Gradient liên hợp (\texttt{cg}, phụ trách: Nguyễn Thảo Anh)}
+Nhóm phân biệt rõ hai biến thể tùy theo tính tuyến tính của bài toán:
+\begin{itemize}
+    \item \textbf{Linear CG (Bậc hai và Ridge):} gọi \texttt{scipy.sparse.linalg.cg}. Do mặc định SciPy kiểm tra chuẩn phần dư theo $\|\mathbf{b}\|_2$, mã nguồn dịch biến $\mathbf{x} = \mathbf{x}_0 + \mathbf{d}$ và giải $H\mathbf{d} = -\mathbf{g}_0$ từ $\mathbf{d}_0 = \mathbf{0}$ để điều kiện dừng khớp chuẩn~\eqref{eq:dung}. Trong số học chính xác, CG tạo các hướng liên hợp theo $A$ và hội tụ sau tối đa $n$ bước, hoặc nhanh hơn nhiều nếu phổ gom cụm: sai số giảm theo cận cỡ $\big(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\big)^k$, và $r$ trị riêng khác nhau chỉ cần tối đa $r$ bước~[2].
+    \item \textbf{Nonlinear CG (Logistic $L_2$):} gọi \texttt{scipy.optimize.minimize(..., method="CG")} (công thức Polak--Ribière). Do SciPy dùng chuẩn vô cùng $\|\nabla f\|_\infty$, ngưỡng \texttt{gtol} được siết thêm theo hệ số $1/\sqrt{n}$ và kiểm soát dừng bằng \texttt{callback}.
+\end{itemize}
+
+\subsection{Gia tốc Nesterov và L-BFGS (phụ trách: Nguyễn Thị Thu Hiền)}
+\textbf{Nesterov}~[1] giữ thêm một dãy điểm $\mathbf{y}_k$ và cộng quán tính với hệ số cố định $\beta$:
+\begin{equation}
+\mathbf{x}_{k+1}=\mathbf{y}_k-\tfrac1L\nabla f(\mathbf{y}_k),\qquad
+\mathbf{y}_{k+1}=\mathbf{x}_{k+1}+\beta(\mathbf{x}_{k+1}-\mathbf{x}_k),\qquad
+\beta=\frac{\sqrt\kappa-1}{\sqrt\kappa+1}.
+\end{equation}
+Trên hướng phẳng, các bước liên tiếp cùng chiều nên quán tính cộng dồn. Tốc độ co trở thành cỡ $1-1/\sqrt\kappa$ mỗi vòng, nên số vòng tỉ lệ với $\sqrt\kappa$. Cái giá là phải biết $\mu$ để tính $\beta$. Mỗi vòng tính gradient một lần, tại $\mathbf{y}_k$, nên~\eqref{eq:dung} được kiểm tra tại $\mathbf{y}_k$ và $\mathbf{y}_k$ là nghiệm trả về.
+
+\textbf{L-BFGS}~[3] dùng \texttt{maxcor} $=10$ cặp (hiệu nghiệm, hiệu gradient) gần nhất để xấp xỉ nghịch đảo Hessian mà không lập ma trận, rồi tìm theo đường để chọn độ dài bước. Nó không cần $L$ hay $\mu$, và dùng được khi Hessian thay đổi; nhưng vì quên thông tin cũ nên không có bảo đảm dừng hữu hạn như CG. Nhóm tắt hai ngưỡng dừng riêng của SciPy (\texttt{ftol=0}, \texttt{gtol=0}) và tự kiểm tra~\eqref{eq:dung} sau mỗi vòng.
+
+\textbf{Điểm chưa cân bằng:} GD được cho sẵn $L$, Nesterov được cho sẵn cả $L$ và $\mu$, đều là giá trị chính xác (với Logistic là cận), và thời gian tính hai hằng số này \emph{không} nằm trong thời gian đo.
+
+\section{Độ chính xác: sai số đo được và nguồn gốc}
+\label{sec:saiso}
+
+Tổng sai số tương đối của nghiệm thu được $\hat{\mathbf{x}}$ được tách thành hai nguồn riêng biệt thông qua nghiệm giải trực tiếp $\mathbf{x}_{\mathrm{solve}}$:
+\begin{equation}
+\underbrace{\frac{\|\hat{\mathbf{x}} - \mathbf{x}^\star\|_2}{\|\mathbf{x}^\star\|_2}}_{\texttt{sai\_so\_tong}},\qquad
+\underbrace{\frac{\|\hat{\mathbf{x}} - \mathbf{x}_{\mathrm{solve}}\|_2}{\|\mathbf{x}^\star\|_2}}_{\texttt{sai\_so\_toi\_uu}},\qquad
+\underbrace{\frac{\|\mathbf{x}_{\mathrm{solve}} - \mathbf{x}^\star\|_2}{\|\mathbf{x}^\star\|_2}}_{\texttt{sai\_so\_lam\_tron}},
+\end{equation}
+đồng thời đối chiếu với cỡ sai số làm tròn lý thuyết $\kappa \cdot \varepsilon_{\text{máy}}$ ($\varepsilon_{\text{máy}} \approx 2{,}22 \times 10^{-16}$ ở \texttt{float64}) và cận trên khuếch đại điều kiện $\kappa \cdot \|\mathbf{r}_k\|_2/\|\mathbf{b}\|_2$. Cận trên này đúng ở cả 655 lượt chạy có tính cận.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=.97\textwidth]{hinh_tach_sai_so.png}
-\caption{Tách nguồn sai số. Trái: sai số tối ưu và làm tròn theo $\kappa$. Giữa: phương trình chuẩn so với SVD trên Ridge. Phải: sai số nghiệm theo $\varepsilon$.}
+\includegraphics[width=.88\textwidth]{hinh_tach_sai_so.png}
+\caption{Tách nguồn sai số (\texttt{results/tach\_sai\_so.csv}). Trái: bậc hai, CG theo $\kappa$. Giữa: Ridge, $X^\top X$ so với SVD. Phải: quét \texttt{tol}, điểm rỗng là lượt chạm trần \texttt{max\_iter}.}
 \label{fig:tach}
 \end{figure}
 
-\textbf{Cùng ngưỡng dừng, khác sai số.} Trên phổ trải đều với $\kappa=3000$, bốn thuật toán dừng ở cùng mức gradient nhưng sai số nghiệm là \SL{e/gd/trai/3000} (GD), \SL{e/nes/trai/3000} (Nesterov), \SL{e/cg/trai/3000} (CG) và \SL{e/lb/trai/3000} (L-BFGS). Phần dư của GD nằm chủ yếu ở hướng phẳng, nơi một gradient nhỏ vẫn ứng với sai số lớn, vì sai số theo trị riêng $\lambda_i$ bằng gradient chia cho $\lambda_i$. CG và L-BFGS giảm đều hơn ở mọi hướng.
+\subsection{Quét ngưỡng dừng \texttt{tol} trên bài toán bậc hai}
+Khi quét \texttt{tol} trong $\{10^{-2}, 10^{-4}, 10^{-6}, 10^{-8}\}$ ở $\kappa = 100$ ($n = 80$, 5 hạt giống), sai số nghiệm thật của CG giảm gần tuyến tính theo \texttt{tol}: từ $9{,}65 \times 10^{-2}$ (\texttt{tol} $= 10^{-2}$; Hình~\ref{fig:tach}, phải), xuống $9{,}81 \times 10^{-4}$ ($10^{-4}$), $9{,}72 \times 10^{-6}$ ($10^{-6}$), và $1{,}17 \times 10^{-7}$ ($10^{-8}$), đều hội tụ $100\%$. Ở mức $\mathrm{tol} = 10^{-8}$, sai số vẫn chưa chạm cỡ làm tròn $\kappa \cdot \varepsilon_{\text{máy}} \approx 2{,}22 \times 10^{-14}$ vì sai số dừng vẫn chi phối. Ngược lại, \texttt{gd\_co\_dinh} chạm trần \texttt{max\_iter} $= 60\,000$ tại $\kappa = 10^4, \mathrm{tol} = 10^{-8}$ và $\kappa = 10^6, \mathrm{tol} \le 10^{-6}$: đây là \textbf{sai số dừng do chạm trần vòng lặp}, không phải do làm tròn. Cùng một ngưỡng dừng cũng không cho cùng sai số: trên phổ trải đều, $\kappa=3000$, sai số nghiệm là $9{,}0\times 10^{-4}$ (GD), $4{,}1\times 10^{-4}$ (Nesterov), $2{,}0\times 10^{-4}$ (CG) và $1{,}3\times 10^{-4}$ (L-BFGS).
 
-\textbf{Nguồn thứ ba: hết ngân sách vòng lặp.} Ở Logistic $\lambda=0{,}01$, GD chạm trần 60\,000 vòng khi sai số còn \SL{ephantram/gd/log/0.01}\%, so với \SL{e/lb/log/0.01} của L-BFGS. Đây là sai số do thuật toán chậm, không phải do số học dấu phẩy động.
+\subsection{So sánh phương trình chuẩn ($X^\top X$) và đối chứng SVD trên Ridge}
+Ở dải thí nghiệm chính (\texttt{do\_lech\_thang} $= 15$, $\lambda = 1{,}0$), sai số lặp của CG ($7{,}81 \times 10^{-5}$) lớn hơn rất nhiều so với độ lệch giữa nghiệm phương trình chuẩn và SVD ($2{,}44 \times 10^{-14}$). Khi tăng độ lệch thang cực mạnh ($n = 40$, $\lambda = 10^{-12}$), độ lệch $\|\mathbf{w}_{\mathrm{normal}} - \mathbf{w}_{\mathrm{SVD}}\|_2 / \|\mathbf{w}_{\mathrm{SVD}}\|_2$ tăng rõ rệt từ $5{,}83 \times 10^{-14}$ (lệch thang $10^1$, $\kappa \approx$ $3{,}07 \times 10^{4}$) lên $9{,}35 \times 10^{-10}$ (lệch thang $10^7$, $\kappa \approx$ $4{,}69 \times 10^{15}$) và $4{,}90 \times 10^{-9}$ (lệch thang $10^8$, $\kappa \approx$ $4{,}31 \times 10^{17}$). Ở mức cuối, $\kappa\,\varepsilon_{\text{máy}}$ đã vượt 1 mà độ lệch vẫn nhỏ, nên $\kappa\,\varepsilon_{\text{máy}}$ là cảnh báo cho trường hợp xấu nhất chứ không phải dự đoán. Cách giải thích của nhóm: $\kappa$ ở đây lớn chủ yếu do các cột khác thang đo, kiểu lệch mà phép khử Gauss ít nhạy.
 
-\textbf{Lập $X^\top X$ có làm hỏng nghiệm không?} Với Ridge $\lambda=10^{-12}$, $n=40$, chúng tôi so nghiệm phương trình chuẩn với SVD khi tăng độ lệch thang. Ở $s=10^8$, $\kappa$ lên tới \SL{nv/1e+08/kappa}, cỡ $\kappa\,\epsilon_{\text{máy}}$ vượt 1, nhưng hai nghiệm chỉ lệch nhau \SL{nv/1e+08/ss}. Như vậy $\kappa\,\epsilon_{\text{máy}}$ là cảnh báo cho trường hợp xấu nhất, không phải dự đoán. Cách giải thích của chúng tôi: $\kappa$ ở đây lớn chủ yếu do các cột khác thang đo, và phép khử Gauss ít nhạy với kiểu lệch thang này hơn so với trường hợp các cột gần phụ thuộc tuyến tính.
-\end{NHAP}
-
-% =====================================================================
 \section{Độ phức tạp và chi phí}
 \label{sec:chiphi}
 
-Tổng chi phí là tích của hai phần, và số điều kiện chỉ tác động lên phần thứ nhất:
-\[
-\text{tổng thời gian}\;=\;\underbrace{\text{số vòng lặp}}_{\text{do }\kappa\text{ và phổ quyết định}}\;\times\;\underbrace{\text{thời gian mỗi vòng}}_{\text{do }n\text{ và thuật toán quyết định}} .
-\]
-Chúng tôi đo riêng từng phần. Mỗi cấu hình chạy với 5 hạt giống; thời gian của một lượt là trung vị của tối đa 3 lần bấm giờ; bộ nhớ đỉnh đo bằng \tep{tracemalloc} ở một lượt riêng để không làm chậm phép đo thời gian.
+Tổng thời gian bằng số vòng lặp (do $\kappa$ và phổ quyết định) nhân thời gian mỗi vòng (do $n$ và thuật toán quyết định), nên nhóm đo riêng từng phần.
 
 \subsection{Số vòng lặp theo số điều kiện}
+Trước khi hồi quy, các lượt chạm trần \texttt{max\_iter} đều được lọc bỏ và ghi nhận riêng số điểm bị lọc (Bảng~\ref{tab:dockappa}). Hình~\ref{fig:kappa} là kết quả chính.
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{hinh_vong_lap_theo_kappa.png}
-\caption{\textbf{Kết quả chính của đồ án.} Số vòng lặp theo $\kappa$ trên thang log--log, $n=80$, trung bình 5 hạt giống kèm khoảng tin cậy 95\%. Chấm rỗng: chạm trần 60\,000 vòng, chưa hội tụ.}
+\caption{\textbf{Kết quả chính của đồ án.} Số vòng lặp theo $\kappa$ trên thang log--log, $n=80$, $\mathrm{tol}=10^{-6}$, trung bình 5 hạt giống kèm khoảng tin cậy 95\%. Chấm rỗng: chạm trần 60\,000 vòng, chưa hội tụ.}
 \label{fig:kappa}
 \end{figure}
 
 \begin{table}[!htb]
-\centering\small
-\caption{Độ dốc $p$ trong mô hình số vòng $\sim C\kappa^p$, kèm sai số chuẩn của hồi quy (\tep{results/do_phuc_tap.csv}). Lượt chưa hội tụ bị loại. Với Logistic, $\kappa$ là cận trên $L/\mu$.}
-\label{tab:dockappa}
-\begin{tabular}{@{}lccccc@{}}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.93}
+\begin{tabular}{llcccc}
 \toprule
- & Lý thuyết & Bậc hai trải đều & Bậc hai gom cụm & Ridge & Logistic \\
+\textbf{Họ bài toán} & \textbf{Phương án} & \textbf{Độ dốc} & $R^2$ & \textbf{Điểm bị lọc} & \textbf{Tỷ lệ hội tụ} \\
 \midrule
-GD & 1 & \SL{dv/gd/trai} $\pm$ \SL{se/dv/gd/trai} & \SL{dv/gd/cum} $\pm$ \SL{se/dv/gd/cum} & \SL{dv/gd/ridge} $\pm$ \SL{se/dv/gd/ridge} & \SL{dv/gd/log} $\pm$ \SL{se/dv/gd/log} \\
-Nesterov & 0,5 & \SL{dv/nes/trai} $\pm$ \SL{se/dv/nes/trai} & \SL{dv/nes/cum} $\pm$ \SL{se/dv/nes/cum} & \SL{dv/nes/ridge} $\pm$ \SL{se/dv/nes/ridge} & \SL{dv/nes/log} $\pm$ \SL{se/dv/nes/log} \\
-CG & $\le 0{,}5$ & \SL{dv/cg/trai} $\pm$ \SL{se/dv/cg/trai} & \SL{dv/cg/cum} $\pm$ \SL{se/dv/cg/cum} & \SL{dv/cg/ridge} $\pm$ \SL{se/dv/cg/ridge} & \SL{dv/cg/log} $\pm$ \SL{se/dv/cg/log} \\
-L-BFGS & không có & \SL{dv/lb/trai} $\pm$ \SL{se/dv/lb/trai} & \SL{dv/lb/cum} $\pm$ \SL{se/dv/lb/cum} & \SL{dv/lb/ridge} $\pm$ \SL{se/dv/lb/ridge} & \SL{dv/lb/log} $\pm$ \SL{se/dv/lb/log} \\
+\texttt{bac\_hai\_trai\_deu} & \texttt{gd\_co\_dinh} & 0,886 $\pm$ 0,010 & 1,000 & 0 & 100,0\% \\
+ & \texttt{nesterov} & 0,453 $\pm$ 0,009 & 0,999 & 0 & 100,0\% \\
+ & \texttt{cg} & 0,300 $\pm$ 0,017 & 0,991 & 0 & 100,0\% \\
+ & \texttt{lbfgs} & 0,426 $\pm$ 0,005 & 1,000 & 0 & 100,0\% \\
+\addlinespace[2pt]
+\texttt{bac\_hai\_gom\_cum} & \texttt{gd\_co\_dinh} & 0,934 $\pm$ 0,009 & 1,000 & 0 & 100,0\% \\
+ & \texttt{nesterov} & 0,469 $\pm$ 0,013 & 0,998 & 0 & 100,0\% \\
+ & \texttt{cg} & 0,101 $\pm$ 0,044 & 0,634 & 0 & 100,0\% \\
+ & \texttt{lbfgs} & 0,216 $\pm$ 0,033 & 0,936 & 0 & 100,0\% \\
+\addlinespace[2pt]
+\texttt{ridge\_lech\_thang} & \texttt{gd\_co\_dinh} & 0,920 $\pm$ 0,021 & 0,993 & 5 & 75,0\% \\
+ & \texttt{nesterov} & 0,467 $\pm$ 0,012 & 0,987 & 0 & 100,0\% \\
+ & \texttt{cg} & 0,415 $\pm$ 0,014 & 0,979 & 0 & 100,0\% \\
+ & \texttt{lbfgs} & 0,569 $\pm$ 0,048 & 0,887 & 0 & 100,0\% \\
+\addlinespace[2pt]
+\texttt{logistic\_l2} & \texttt{gd\_co\_dinh} & 0,923 $\pm$ 0,024 & 0,995 & 5 & 66,7\% \\
+ & \texttt{nesterov} & 0,472 $\pm$ 0,011 & 0,993 & 0 & 100,0\% \\
+ & \texttt{cg} & 0,387 $\pm$ 0,031 & 0,924 & 0 & 100,0\% \\
+ & \texttt{lbfgs} & 0,409 $\pm$ 0,033 & 0,924 & 0 & 100,0\% \\
 \bottomrule
 \end{tabular}
+\caption{Độ dốc log-log ước lượng của số vòng lặp theo $\kappa$ ($n = 80$, $\mathrm{tol} = 10^{-6}$, 5 hạt giống), kèm sai số chuẩn (\texttt{results/do\_phuc\_tap.csv}). Lý thuyết: GD 1; Nesterov 0,5; CG tối đa 0,5; L-BFGS không có. Với Logistic, $\kappa$ là cận $L/\mu$.}
+\label{tab:dockappa}
 \end{table}
 
-Hình~\ref{fig:kappa} và Bảng~\ref{tab:dockappa} xác nhận hai cận chính của đề tài. Độ dốc của GD nằm trong khoảng \SL{dv/gd/trai}--\SL{dv/gd/cum}, gần 1; của Nesterov trong khoảng \SL{dv/nes/trai}--\SL{dv/nes/log}, gần $0{,}5$, và gần như không đổi giữa bốn họ bài toán. Hệ quả là lợi thế của gia tốc lớn dần theo $\kappa$: trên phổ trải đều, GD cần gấp \SL{r/gd_nes/10} lần số vòng của Nesterov khi $\kappa=10$, và gấp \SL{r/gd_nes/3000} lần khi $\kappa=3000$.
+\textbf{Giải thích chênh lệch giữa lý thuyết và thực đo:}
+\begin{itemize}
+    \item Hai cận chính được xác nhận: độ dốc của GD nằm ở 0,886--0,934, của Nesterov ở 0,453--0,472. Lợi thế của gia tốc vì thế lớn dần: trên phổ trải đều, GD cần gấp 3,0 lần số vòng của Nesterov khi $\kappa=10$ và gấp 35,8 lần khi $\kappa=3000$.
+    \item Độ dốc của GD thấp hơn $1$ vì~\eqref{eq:dung} đo \emph{gradient} chứ không đo sai số. Gradient theo hướng phẳng nhất đã nhỏ hơn hướng cong nhất khoảng $\kappa$ lần ngay từ đầu, nên $N_{\mathrm{GD}}\approx\kappa\ln\frac{1}{\kappa\,\mathrm{tol}}$ thay vì $\kappa\ln\frac{1}{\mathrm{tol}}$; thừa số logarit giảm khi $\kappa$ tăng. Công thức này kiểm tra được: khi $\kappa$ tăng từ $10^2$ lên $10^4$, nó dự đoán số vòng tăng 50 lần, và số đo là 50,0 lần. Nesterov chịu cùng hiệu ứng.
+    \item Độ dốc của \texttt{cg} trên phổ trải đều chỉ là 0,300 (thấp hơn cận xấu nhất $0{,}5$) vì kích cỡ bài toán bị cố định ở $n = 80$, giúp CG tận dụng tính chất hội tụ hữu hạn của không gian con Krylov.
+    \item Trên phổ gom cụm (\texttt{bac\_hai\_gom\_cum}), đường vòng lặp của CG gần như phẳng (độ dốc 0,101, $R^2 =$ 0,634) do chỉ cần vài bước để triệt tiêu $5$ trị riêng lớn. L-BFGS cũng hưởng lợi nhưng ít hơn; GD và Nesterov không tận dụng được, thậm chí cần thêm 61\% và 31\% số vòng ở $\kappa=3000$.
+    \item Trên Ridge, số vòng của L-BFGS tăng 18,1 lần khi $s_{\max}$ đi từ 1 đến 40, còn CG tăng 9,2 lần. Nguyên nhân nhóm cho là hợp lý nhất là 10 cặp nhớ không đủ mô tả phổ trải rộng; điều này chưa được kiểm chứng.
+\end{itemize}
 
-\paragraph{Vì sao độ dốc đo được nhỏ hơn lý thuyết.} Lý thuyết giữ nguyên mức giảm \emph{sai số nghiệm}, còn~\eqref{eq:dung} đo mức giảm của \emph{gradient}. Thành phần gradient theo trị riêng $\lambda_i$ bằng $\lambda_i$ nhân sai số, nên thành phần chậm nhất ($\lambda_i=\mu$) đã nhỏ hơn thành phần lớn nhất khoảng $\kappa$ lần ngay từ đầu. GD chỉ còn phải giảm nó thêm $1/(\kappa\varepsilon)$ lần, tức là
-\[
-N_{\mathrm{GD}}\approx\kappa\,\ln\frac{1}{\kappa\varepsilon}\qquad\text{thay vì}\qquad \kappa\,\ln\frac1\varepsilon .
-\]
-Thừa số logarit giảm khi $\kappa$ tăng, nên kéo độ dốc xuống dưới 1. Công thức này kiểm tra được: khi $\kappa$ tăng từ $10^2$ lên $10^4$ với $\varepsilon=10^{-6}$, nó dự đoán số vòng tăng 50 lần, và số đo là \SL{r/quettol_gd/1e-06} lần (phần quét $\varepsilon$ trong \tep{results/tach_sai_so.csv}). Nesterov chịu cùng hiệu ứng.
-
-\paragraph{CG và L-BFGS không chỉ phụ thuộc $\kappa$.} Phổ gom cụm có 75 trị riêng nằm sát 1 và 5 trị riêng lớn. Ở $\kappa=3000$, CG chỉ cần \SL{v/cg/cum/3000} vòng so với \SL{v/cg/trai/3000} vòng trên phổ trải đều, và độ dốc giảm còn \SL{dv/cg/cum}. L-BFGS cũng hưởng lợi nhưng ít hơn (\SL{v/lb/cum/3000} so với \SL{v/lb/trai/3000} vòng). GD và Nesterov không tận dụng được, thậm chí chậm hơn \SL{r/cum_tang/gd}\% và \SL{r/cum_tang/nes}\%, vì phần lớn sai số lúc này nằm đúng ở các hướng phẳng, là những hướng chúng giảm chậm nhất. Trên Ridge, độ dốc \SL{dv/lb/ridge} của L-BFGS vượt cả Nesterov: đi từ $s=1$ đến $s=40$, số vòng của L-BFGS tăng \SL{r/ridge/lb} lần còn CG tăng \SL{r/ridge/cg} lần. Nguyên nhân chúng tôi cho là hợp lý nhất là bộ nhớ $m=10$ cặp không còn đủ để mô tả phổ trải rộng; điều này chưa được kiểm chứng bằng cách thay đổi $m$.
-
-\subsection{So sánh theo hai thước: số vòng và thời gian}
+\subsection{So sánh số vòng và thời gian}
 
 \begin{table}[!htb]
-\centering\footnotesize
-\setlength{\tabcolsep}{3.2pt}
-\caption{Số vòng lặp (trung bình $\pm$ nửa độ rộng khoảng tin cậy Student-$t$ 95\%) và thời gian trung bình, $n=80$, 5 hạt giống (\tep{results/khoang_tin_cay.csv}). Chữ đậm: thuật toán nhanh nhất ở ít nhất 4 trên 5 hạt giống. Dấu $>$: chạm trần 60\,000 vòng, chưa hội tụ.}
-\label{tab:haithuoc}
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llr rrrr rrrr@{}}
 \toprule
  & & & \multicolumn{4}{c}{Số vòng lặp} & \multicolumn{4}{c}{Thời gian (ms)}\\
 \cmidrule(lr){4-7}\cmidrule(l){8-11}
 Bài toán & & $\kappa$ & GD & Nesterov & CG & L-BFGS & GD & Nes. & CG & L-BFGS\\
 \midrule
-\BANG{vong_thoi_gian}
+Bậc hai trải đều &  & 10 & 99,4\,{\tiny$\pm$\,4,8} & 32,6\,{\tiny$\pm$\,2,3} & 20,4\,{\tiny$\pm$\,0,7} & 22\,{\tiny$\pm$\,0,9} & 0,601 & \textbf{0,237} & 0,436 & 1,43 \\
+ &  & 50 & 444\,{\tiny$\pm$\,31,3} & 72,8\,{\tiny$\pm$\,6,1} & 37,6\,{\tiny$\pm$\,1,1} & 45,6\,{\tiny$\pm$\,1,4} & 3,54 & \textbf{0,655} & 0,921 & 2,49 \\
+ &  & 200 & 1\,534\,{\tiny$\pm$\,141} & 136,4\,{\tiny$\pm$\,10,6} & 58\,{\tiny$\pm$\,2,5} & 82,8\,{\tiny$\pm$\,2,5} & 11,3 & 1,19 & \textbf{1,04} & 3,34 \\
+ &  & 1\,000 & 6\,210\,{\tiny$\pm$\,743} & 273,4\,{\tiny$\pm$\,16,9} & 88,2\,{\tiny$\pm$\,4,3} & 159,4\,{\tiny$\pm$\,8,3} & 39,6 & 2,78 & \textbf{1,59} & 8,22 \\
+ &  & 3\,000 & 15\,653\,{\tiny$\pm$\,2\,232} & 437,6\,{\tiny$\pm$\,22,2} & 114,2\,{\tiny$\pm$\,4,8} & 253,2\,{\tiny$\pm$\,20,9} & 96,2 & 3,86 & \textbf{1,84} & 9,03 \\
+\midrule
+Bậc hai gom cụm &  & 10 & 121,6\,{\tiny$\pm$\,3,2} & 39\,{\tiny$\pm$\,1,2} & 4,4\,{\tiny$\pm$\,0,7} & 12,8\,{\tiny$\pm$\,1,4} & 0,812 & 0,342 & \textbf{0,266} & 1,02 \\
+ &  & 200 & 2\,152\,{\tiny$\pm$\,140} & 176,8\,{\tiny$\pm$\,9,6} & 8\,{\tiny$\pm$\,0} & 31,6\,{\tiny$\pm$\,2,1} & 11,3 & 1,72 & \textbf{0,267} & 1,44 \\
+ &  & 3\,000 & 25\,251\,{\tiny$\pm$\,2\,646} & 572,6\,{\tiny$\pm$\,47,6} & 8,4\,{\tiny$\pm$\,1,1} & 43,2\,{\tiny$\pm$\,1} & 140 & 3,78 & \textbf{0,162} & 1,33 \\
+\midrule
+Ridge lệch thang & $s=1$ & 68,3 & 631,8\,{\tiny$\pm$\,93,2} & 87,2\,{\tiny$\pm$\,10,2} & 5,2\,{\tiny$\pm$\,0,6} & 9\,{\tiny$\pm$\,6,6} & 6,07 & 1,23 & \textbf{0,239} & 0,712 \\
+ & $s=15$ & 2\,790 & 19\,370\,{\tiny$\pm$\,3\,397} & 499,6\,{\tiny$\pm$\,66,5} & 26,4\,{\tiny$\pm$\,3,2} & 42,4\,{\tiny$\pm$\,6,2} & 190 & 7,30 & \textbf{0,729} & 2,14 \\
+ & $s=40$ & 14\,740 & $>$60\,000 & 1\,080\,{\tiny$\pm$\,141} & 48\,{\tiny$\pm$\,5,3} & 163\,{\tiny$\pm$\,29,8} & $>$616 & 14,2 & \textbf{1,50} & 8,30 \\
+\midrule
+Logistic $L_2$ & $\lambda=1$ & 373 & 3\,609\,{\tiny$\pm$\,455} & 222,4\,{\tiny$\pm$\,18} & 36,2\,{\tiny$\pm$\,14,8} & 34,8\,{\tiny$\pm$\,11,9} & 37,5 & 2,40 & 4,14 & \textbf{1,68} \\
+ & $\lambda=0{,}1$ & 3\,720 & 30\,382\,{\tiny$\pm$\,3\,637} & 662,4\,{\tiny$\pm$\,51,7} & 76,8\,{\tiny$\pm$\,10} & 88,6\,{\tiny$\pm$\,33,3} & 336 & 7,82 & 10,5 & \textbf{4,56} \\
+ & $\lambda=0{,}01$ & 37\,190 & $>$60\,000 & 1\,964\,{\tiny$\pm$\,193} & 210,6\,{\tiny$\pm$\,47} & 220,8\,{\tiny$\pm$\,61,1} & $>$703 & 26,2 & 33,3 & \textbf{11,1} \\
 \bottomrule
 \end{tabular}
+\caption{Số vòng lặp (trung bình $\pm$ nửa độ rộng khoảng tin cậy Student-$t$ 95\%) và thời gian trung bình, $n=80$ (\texttt{results/khoang\_tin\_cay.csv}). Chữ đậm: nhanh nhất ở ít nhất 4 trên 5 hạt giống. Dấu $>$: chạm trần, chưa hội tụ.}
+\label{tab:haithuoc}
 \end{table}
 
-Phép đo thời gian có nhiễu đáng kể: cùng một cấu hình, lượt chậm nhất gấp từ \SL{nhieu/min} đến \SL{nhieu/max} lần lượt nhanh nhất (trung vị \SL{nhieu/giua} lần), nên khoảng tin cậy của hai thuật toán có tốc độ gần nhau thường chồng lên nhau. Vì bốn thuật toán chạy liền nhau trong cùng một hạt giống, chúng tôi so sánh \emph{theo cặp}: đếm số hạt giống mà thuật toán này nhanh hơn thuật toán kia. Cách này loại bớt phần nhiễu chung của máy, và cho ba kết luận mà chỉ nhìn số vòng thì sẽ bỏ sót (Bảng~\ref{tab:haithuoc}):
+Thời gian mỗi lượt là trung vị của tối đa 3 lần bấm giờ, BLAS một luồng. Phép đo có nhiễu (lượt chậm nhất gấp 1,1--5,9 lần lượt nhanh nhất trong cùng cấu hình), nên nhóm so sánh \emph{theo cặp}: đếm số hạt giống mà thuật toán này nhanh hơn thuật toán kia.
 \begin{itemize}
-\item \textbf{Ít vòng hơn chưa chắc nhanh hơn.} Trên phổ trải đều với $\kappa=50$, CG cần \SL{v/cg/trai/50} vòng, Nesterov cần \SL{v/nes/trai/50} vòng, nhưng Nesterov nhanh hơn ở \SL{cap/nes/cg/trai/50} hạt giống, vì mỗi vòng của nó rẻ hơn. Trong số liệu này, từ $\kappa=200$ CG nhanh hơn, và khoảng cách tăng theo $\kappa$: \SL{t/cg/trai/200} so với \SL{t/nes/trai/200}~ms ở $\kappa=200$, \SL{t/cg/trai/3000} so với \SL{t/nes/trai/3000}~ms ở $\kappa=3000$. Kích cỡ $n$ cũng có lợi cho CG: giữ $\kappa=100$, hai thuật toán chưa phân thắng bại khi $n\le200$ (Nesterov nhanh hơn ở \SL{cap/nes/cg/ntrai/100} hạt giống khi $n=100$), còn khi $n=400$ và $800$, CG nhanh hơn ở \SL{cap/cg/nes/ntrai/400} và \SL{cap/cg/nes/ntrai/800} hạt giống. Lý do là khi phép nhân ma trận chiếm phần lớn thời gian, chi phí mỗi vòng của CG so với Nesterov giảm từ \SL{r/tv_cg_nes/100} lần ($n=100$) còn \SL{r/tv_cg_nes/800} lần ($n=800$), nên số vòng trở thành yếu tố quyết định.
-\item \textbf{Cùng số vòng, khác thời gian.} Trên Logistic, CG phi tuyến và L-BFGS cần số vòng xấp xỉ nhau, nhưng L-BFGS nhanh hơn \SL{r/log_t_cg_lb/min}--\SL{r/log_t_cg_lb/max} lần. CG phi tuyến phải tìm theo đường chặt hơn, và cài đặt của chúng tôi tính thêm một gradient mỗi vòng để kiểm tra~\eqref{eq:dung}. Phần tính thêm này là chi phí của phép đo, nên khoảng cách thật nhỏ hơn con số trên.
-\item \textbf{Ít vòng hơn GD không có nghĩa là nhanh hơn GD.} Ở $\kappa=10$, L-BFGS cần \SL{v/lb/trai/10} vòng, GD cần \SL{v/gd/trai/10} vòng, nhưng GD nhanh hơn ở \SL{cap/gd/lb/trai/10} hạt giống.
+    \item \textbf{Ít vòng hơn chưa chắc nhanh hơn.} Trên phổ trải đều, $\kappa=50$, CG cần 37,6 vòng, Nesterov cần 72,8 vòng, nhưng Nesterov nhanh hơn ở 5/5 hạt giống vì mỗi vòng rẻ hơn. Ở $\kappa=3000$ thì CG nhanh hơn rõ: 1,84 so với 3,86~ms. Kích cỡ $n$ cũng có lợi cho CG: khi $n$ tăng từ 100 lên 800, chi phí mỗi vòng của CG so với Nesterov giảm từ 2,0 lần còn 1,3 lần.
+    \item \textbf{Cùng số vòng, khác thời gian.} Trên Logistic, CG phi tuyến và L-BFGS cần số vòng xấp xỉ nhau nhưng L-BFGS nhanh hơn 2,3--3,0 lần. Một phần là do cài đặt của nhóm tính thêm một gradient mỗi vòng CG để kiểm tra~\eqref{eq:dung}, nên khoảng cách thật nhỏ hơn.
 \end{itemize}
 
-\subsection{Chi phí mỗi vòng theo kích cỡ $n$}
-
-\textbf{Bậc lý thuyết.} Với ma trận đặc, phép tính đắt nhất trong một vòng là nhân ma trận với vectơ, tốn $O(n^2)$; Ridge dùng $X$ cỡ $2n\times n$ nên cũng là $O(n^2)$. Phần còn lại là cộng vectơ $O(n)$, riêng L-BFGS là $O(mn)$. Bộ nhớ làm việc là một số cố định vectơ, tức $O(n)$, và L-BFGS là $O(mn)$; dữ liệu bài toán chiếm $O(n^2)$. Để kiểm chứng, chúng tôi giữ $\kappa$ cố định ($\kappa=100$ với bậc hai, $\kappa\approx30$ với Ridge) và cho $n=100,200,400,800$. Số vòng khi đó gần như không đổi (GD: \SL{v/gd/ntrai/100} vòng ở $n=100$ và \SL{v/gd/ntrai/800} vòng ở $n=800$), nên thay đổi thời gian là do chi phí mỗi vòng.
+\subsection{Chi phí thời gian và bộ nhớ theo $n$ (phụ trách: Nguyễn Thị Thu Hiền)}
+Với ma trận đặc, phép đắt nhất trong một vòng là nhân ma trận với vectơ, $O(n^2)$; bộ nhớ làm việc là $O(n)$, riêng L-BFGS $O(mn)$. Nhóm giữ $\kappa$ cố định ($100$ với bậc hai; khoảng $30$ với Ridge, dùng $\rho=0$) và cho $n=100,200,400,800$. Số vòng gần như không đổi (GD: 843,6 vòng ở $n=100$, 810,8 ở $n=800$), nên thay đổi thời gian là do chi phí mỗi vòng.
 
 \begin{table}[!htb]
-\centering\small
-\caption{Chi phí mỗi vòng và bộ nhớ làm việc theo $n$. ``Đoạn cuối'' là độ dốc tính riêng từ $n=400$ đến $n=800$. Số vectơ là hệ số góc của bộ nhớ theo $n$, chia cho 8 byte. Nguồn: \tep{results/do_phuc_tap.csv} và \tep{results/chi_tiet_thuc_nghiem.csv}.}
-\label{tab:chiphin}
-\begin{tabular}{@{}lc cc cc cc cc@{}}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l ccc ccc cc cc@{}}
 \toprule
- & & \multicolumn{2}{c}{Độ dốc, bậc hai} & \multicolumn{2}{c}{Độ dốc, Ridge} & \multicolumn{2}{c}{$\mu$s mỗi vòng, $n=800$} & \multicolumn{2}{c}{Bộ nhớ, bậc hai}\\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
- & Lý thuyết & chung & đoạn cuối & chung & đoạn cuối & bậc hai & Ridge & độ dốc & số vectơ\\
+ & \multicolumn{3}{c}{Bậc hai} & \multicolumn{3}{c}{Ridge} & \multicolumn{2}{c}{$\mu$s mỗi vòng, $n=800$} & \multicolumn{2}{c}{Bộ nhớ, bậc hai}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}
+ & tổng & mỗi vòng & đoạn cuối & tổng & mỗi vòng & đoạn cuối & bậc hai & Ridge & độ dốc & số vectơ\\
 \midrule
-GD & 2 & \SL{dtv/gd/trai} & \SL{dcuoi/gd/trai} & \SL{dtv/gd/ridge} & \SL{dcuoi/gd/ridge} & \SL{tv/gd/trai/800} & \SL{tv/gd/ridge/800} & \SL{dm/gd/trai} & \SL{vecto/gd/trai}\\
-Nesterov & 2 & \SL{dtv/nes/trai} & \SL{dcuoi/nes/trai} & \SL{dtv/nes/ridge} & \SL{dcuoi/nes/ridge} & \SL{tv/nes/trai/800} & \SL{tv/nes/ridge/800} & \SL{dm/nes/trai} & \SL{vecto/nes/trai}\\
-CG & 2 & \SL{dtv/cg/trai} & \SL{dcuoi/cg/trai} & \SL{dtv/cg/ridge} & \SL{dcuoi/cg/ridge} & \SL{tv/cg/trai/800} & \SL{tv/cg/ridge/800} & \SL{dm/cg/trai} & \SL{vecto/cg/trai}\\
-L-BFGS & 2 & \SL{dtv/lb/trai} & \SL{dcuoi/lb/trai} & \SL{dtv/lb/ridge} & \SL{dcuoi/lb/ridge} & \SL{tv/lb/trai/800} & \SL{tv/lb/ridge/800} & \SL{dm/lb/trai} & \SL{vecto/lb/trai}\\
+Lý thuyết & 2 & 2 & 2 & 2 & 2 & 2 & & & 1 & \\
+GD & 1,38 & 1,40 & 2,24 & 1,95 & 1,94 & 2,71 & 98,1 & 549 & 0,95 & 4 \\
+Nesterov & 1,21 & 1,23 & 2,03 & 1,79 & 1,78 & 1,94 & 87,0 & 451 & 0,94 & 6 \\
+CG & 1,10 & 1,02 & 1,79 & 1,61 & 1,54 & 2,46 & 112 & 596 & 0,82 & 9 \\
+L-BFGS & 1,04 & 1,02 & 1,39 & 1,44 & 1,40 & 2,21 & 252 & 826 & 0,84 & 41 \\
 \bottomrule
 \end{tabular}
+\caption{Độ dốc log-log theo $n$ của tổng thời gian, thời gian mỗi vòng và bộ nhớ đỉnh. ``Đoạn cuối'' tính riêng từ $n=400$ đến $800$. Số vectơ là hệ số góc của bộ nhớ theo $n$ chia 8 byte. Nguồn: \texttt{results/do\_phuc\_tap.csv}, \texttt{results/chi\_tiet\_thuc\_nghiem.csv}.}
+\label{tab:chiphin}
 \end{table}
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=.86\textwidth]{hinh_chi_phi_theo_n.png}
-\caption{Thời gian mỗi vòng, tổng thời gian và bộ nhớ đỉnh theo $n$ trên thang log--log. Đường chấm là độ dốc tham chiếu.}
+\includegraphics[width=.68\textwidth]{hinh_chi_phi_theo_n.png}
+\caption{Thời gian mỗi vòng, tổng thời gian và bộ nhớ đỉnh theo $n$ trên thang log--log. Đường chấm: độ dốc tham chiếu.}
 \label{fig:chiphin}
 \end{figure}
 
-\textbf{Vì sao độ dốc thời gian nhỏ hơn 2.} Thời gian mỗi vòng có dạng $c_0+c_1n^2$, trong đó $c_0$ là chi phí cố định của trình thông dịch Python và của lời gọi hàm. Ở $n=100$, phép nhân ma trận quá ngắn nên $c_0$ chiếm phần lớn và làm đường đo phẳng đi. Hai dấu hiệu ủng hộ cách giải thích này. Thứ nhất, độ dốc tăng khi chỉ xét đoạn cuối: GD trên bậc hai tăng từ \SL{dtv/gd/trai} lên \SL{dcuoi/gd/trai}. Thứ hai, CG và L-BFGS có độ dốc thấp nhất, và cũng là hai thuật toán gọi qua nhiều lớp hàm của SciPy nhất, nên có $c_0$ lớn: ở $n=100$ trên bậc hai, mỗi vòng của chúng tốn \SL{tv/cg/trai/100} và \SL{tv/lb/trai/100}~$\mu$s, trong khi GD tốn \SL{tv/gd/trai/100}~$\mu$s. Trên Ridge, độ dốc đoạn cuối nằm trong khoảng \SL{dcuoi/min/ridge}--\SL{dcuoi/max/ridge}. Phần vượt quá 2 có thể do ma trận dữ liệu (\SL{mbt/ridge/800}~MB ở $n=800$) vượt bộ nhớ đệm, nhưng độ dốc này chỉ tính từ hai cỡ $n$ và chịu nhiễu thời gian, nên chúng tôi không kết luận.
+\textbf{Vì sao độ dốc thời gian nhỏ hơn 2.} Thời gian mỗi vòng có dạng $c_0+c_1n^2$, với $c_0$ là chi phí cố định của Python và lời gọi hàm. Khi $n$ nhỏ, $c_0$ chiếm phần lớn. Hai dấu hiệu ủng hộ: độ dốc tăng khi chỉ xét đoạn cuối (GD trên bậc hai từ 1,40 lên 2,24); và CG, L-BFGS có độ dốc thấp nhất cũng là hai thuật toán gọi qua nhiều lớp SciPy nhất (12,7 và 29,0~$\mu$s mỗi vòng ở $n=100$, so với 5,44~$\mu$s của GD). Một số độ dốc đoạn cuối vượt 2, nhưng chúng chỉ tính từ hai cỡ $n$ và chịu nhiễu thời gian nên nhóm không kết luận từ đó. \textbf{Bộ nhớ} khớp mô hình ``số vectơ $\times\,8n$ byte + hằng số''. L-BFGS dùng nhiều nhất vì lưu 10 cặp vectơ, nhưng ở $n=800$ vẫn chỉ bằng 5,4\% bộ nhớ của ma trận $A$, nên với ma trận đặc, bộ nhớ làm việc không phải tiêu chí chọn thuật toán.
 
-\textbf{Vì sao mỗi vòng L-BFGS đắt hơn.} Ở $n=800$, một vòng L-BFGS tốn gấp \SL{r/tv_lb_gd/trai} lần GD trên bậc hai và \SL{r/tv_lb_gd/ridge} lần trên Ridge. Mỗi lần đánh giá, L-BFGS cần cả $f$ lẫn $g$, và mã của chúng tôi tính hai đại lượng này riêng nên trên bậc hai phải nhân với $A$ ít nhất hai lần mỗi vòng, trong khi GD, Nesterov và CG chỉ nhân một lần.
-
-\textbf{Bộ nhớ.} Số đo khớp mô hình ``số vectơ $\times\,8n$ byte + hằng số'': GD \SL{vecto/gd/trai} vectơ, Nesterov \SL{vecto/nes/trai}, CG \SL{vecto/cg/trai}, L-BFGS \SL{vecto/lb/trai}. Hằng số (từ \SL{hangso/gd/trai} kB với GD đến \SL{hangso/lb/trai} kB với L-BFGS) giải thích vì sao độ dốc log--log nằm dưới 1. L-BFGS dùng nhiều nhất vì lưu 10 cặp vectơ, tức 20 vectơ, cộng với vùng làm việc của SciPy. Dù vậy ở $n=800$ nó chỉ bằng \SL{tilenho/lb}\% bộ nhớ của ma trận $A$ (\SL{mbt/trai/800}~MB, độ dốc \SL{dbt/trai}): với ma trận đặc, bộ nhớ làm việc không phải tiêu chí để chọn thuật toán.
-
-% =====================================================================
 \section{Ưu điểm và nhược điểm}
-\label{sec:uunhuoc}
 
-Bảng~\ref{tab:uunhuoc} đối chiếu bốn phương án. Số vòng và thời gian lấy từ Bảng~\ref{tab:haithuoc}; ``hạt giống'' là số lần thắng khi so cặp thời gian.
+Bảng~\ref{tab:uunhuoc} đối chiếu bốn phương án; ``hạt giống'' là số lần nhanh hơn khi so theo cặp.
 
 \begin{table}[!htb]
-\centering\small
-\caption{Ưu điểm và nhược điểm, kèm số liệu làm bằng chứng. Phần Nesterov sai $\mu$ lấy từ \tep{results/thi_nghiem_nghich.csv}, sai số lấy từ \tep{results/khoang_tin_cay.csv}.}
-\label{tab:uunhuoc}
-\begin{tabularx}{\textwidth}{@{}P{1.5cm}LL@{}}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}P{1.9cm}LL@{}}
 \toprule
- & Ưu điểm & Nhược điểm \\
+\textbf{Phương án} & \textbf{Ưu điểm (kèm số liệu)} & \textbf{Nhược điểm (kèm số liệu)} \\
 \midrule
-GD &
-Mỗi vòng rẻ và ít bộ nhớ nhất: \SL{vecto/gd/trai} vectơ, \SL{tv/gd/trai/100}~$\mu$s ở $n=100$. Khi $\kappa=10$, nhanh hơn L-BFGS ở \SL{cap/gd/lb/trai/10} hạt giống. &
-Số vòng gần tỉ lệ với $\kappa$ (độ dốc \SL{dv/gd/trai}). Không hội tụ sau 60\,000 vòng ở Ridge $s=40$ và Logistic $\lambda=0{,}01$; sai số nghiệm ở trường hợp sau còn \SL{ephantram/gd/log/0.01}\%. \\
+\texttt{gd\_co\_dinh} & Dễ cài, chi phí 1 matvec/bước, ít bộ nhớ nhất (4 vectơ), hội tụ $100\%$ trên bậc hai ở $\kappa \le 3000$. Ở $\kappa=10$, nhanh hơn L-BFGS ở 5/5 hạt giống. & Rất chậm khi $\kappa$ lớn: độ dốc 0,886--0,934, bị lọc 5 lượt chạm trần ở Ridge (tỷ lệ hội tụ $75{,}0\%$) và 5 lượt ở Logistic ($66{,}7\%$). \\
 \addlinespace
-Nesterov &
-Số vòng theo $\sqrt\kappa$ (độ dốc \SL{dv/nes/trai}) mà chi phí mỗi vòng gần bằng GD (\SL{tv/nes/trai/800} so với \SL{tv/gd/trai/800}~$\mu$s ở $n=800$). Phổ trải đều, $n=80$, $\kappa=50$: nhanh hơn CG ở \SL{cap/nes/cg/trai/50} hạt giống. &
-Phải biết $\mu$. Ở $\kappa=10^4$, dùng $\hat\mu=0{,}01\mu$ làm số vòng tăng \SL{r/saimu/0.01} lần (từ \SL{v/nes/saimu/1} lên \SL{v/nes/saimu/0.01}), dùng $\hat\mu=10\mu$ làm tăng \SL{r/saimu/10} lần. Không tận dụng được phổ gom cụm: \SL{v/nes/cum/3000} vòng so với \SL{v/cg/cum/3000} của CG. \\
+\texttt{cg} & Rất nhanh trên phổ gom cụm (độ dốc 0,101) và trải đều (độ dốc 0,300), hội tụ $100\%$ ở cả 4 họ bài toán. Không cần $L$, $\mu$. & Dễ mất tính liên hợp và dừng sớm ảo khi $\kappa \ge 10^6$: ở $\kappa = 10^8$ phần dư $7{,}61 \times 10^{-7}$ nhưng sai số nghiệm tới 47,9\%. Trên Logistic chậm hơn L-BFGS 2,3--3,0 lần. \\
 \addlinespace
-CG &
-Ít vòng nhất trên cả ba họ bậc hai ở $\kappa$ lớn; phổ gom cụm, $\kappa=3000$: \SL{v/cg/cum/3000} vòng, \SL{t/cg/cum/3000}~ms. Không cần $L$, $\mu$. &
-Lợi thế gắn với hàm bậc hai: trên Logistic, thời gian gấp \SL{r/log_t_cg_lb/min}--\SL{r/log_t_cg_lb/max} lần L-BFGS. Ở $\kappa=10^6$, dừng đúng tiêu chuẩn mà sai số nghiệm vẫn còn \SL{ephantram/cg/cgon/1e+06}\%. \\
+\texttt{nesterov} & Số vòng theo $\sqrt\kappa$ (độ dốc 0,453) mà mỗi vòng rẻ gần bằng GD (87,0 so với 98,1~$\mu$s ở $n=800$). Phổ trải đều, $\kappa=50$: nhanh hơn CG ở 5/5 hạt giống. & Phải biết $\mu$: ở $\kappa=10^4$, dùng $\hat\mu=0{,}01\mu$ làm số vòng tăng 7,1 lần. Không tận dụng được phổ gom cụm: 572,6 vòng so với 8,4 của CG ở $\kappa=3000$. \\
 \addlinespace
-L-BFGS &
-Dùng được khi Hessian thay đổi: nhanh nhất trên Logistic ở cả ba mức $\lambda$ (với $\lambda=0{,}01$: \SL{t/lb/log/0.01}~ms so với \SL{t/nes/log/0.01}~ms của Nesterov). Không cần $L$, $\mu$. &
-Mỗi vòng đắt nhất trên hàm bậc hai (gấp \SL{r/tv_lb_gd/trai} lần GD ở $n=800$) và nhiều bộ nhớ nhất (\SL{vecto/lb/trai} vectơ). Ridge $s=40$: \SL{v/lb/ridge/40} vòng so với \SL{v/cg/ridge/40} của CG. \\
+\texttt{lbfgs} & Nhanh nhất trên Logistic ở cả ba mức $\lambda$ ($\lambda=0{,}01$: 11,1~ms so với 26,2~ms của Nesterov). Không cần $L$, $\mu$. & Mỗi vòng đắt nhất trên hàm bậc hai (gấp 2,6 lần GD ở $n=800$), nhiều bộ nhớ nhất (41 vectơ). Ridge, $s_{\max}=40$: 163 vòng so với 48 của CG. \\
 \bottomrule
 \end{tabularx}
+\caption{Đối chiếu ưu nhược điểm kèm số liệu thực nghiệm.}
+\label{tab:uunhuoc}
 \end{table}
 
-\paragraph{Nguyên nhân chung.} Ưu và nhược điểm của mỗi thuật toán đến từ cùng một cơ chế. GD rẻ vì không nhớ gì, và chậm cũng vì không nhớ gì. Nesterov đạt $\sqrt\kappa$ nhờ $\beta$ được chỉnh đúng theo $\mu$, nên mất lợi thế khi $\mu$ sai: $\hat\mu$ quá nhỏ làm $\beta$ quá gần 1, quán tính thừa gây dao động; $\hat\mu$ quá lớn làm $\beta$ nhỏ, quán tính thiếu và thuật toán lùi dần về GD. CG nhanh vì khai thác đúng cấu trúc bậc hai, nên mất lợi thế khi hàm không còn bậc hai. L-BFGS tự học độ cong nên linh hoạt nhất, và trả giá bằng chi phí mỗi vòng.
+\textbf{Nguyên nhân chung.} GD rẻ vì không nhớ gì, và chậm cũng vì vậy. Nesterov đạt $\sqrt\kappa$ nhờ $\beta$ chỉnh đúng theo $\mu$, nên mất lợi thế khi $\mu$ sai. CG nhanh vì khai thác đúng cấu trúc bậc hai, nên mất lợi thế khi hàm không còn bậc hai. L-BFGS tự học độ cong nên linh hoạt nhất, và trả giá bằng chi phí mỗi vòng.
 
-% =====================================================================
 \section{Bảng quyết định và thí nghiệm nghịch}
 \label{sec:quyetdinh}
 
-\subsection{Bảng quyết định}
-Mỗi dòng của Bảng~\ref{tab:quyetdinh} bắt đầu từ một đặc tính đo được, và chỉ có giá trị trong phạm vi đã thử: ma trận đặc, $n\le800$, $\varepsilon=10^{-6}$.
+\subsection{Thí nghiệm nghịch của CG (phụ trách: Nguyễn Thảo Anh)}
+Khi tăng $\kappa$ từ $10^2$ đến $10^8$ trên bài toán bậc hai trải đều ($n = 80$, $\mathrm{tol} = 10^{-6}$, $\mathrm{max\_iter} = 2000$, 5 hạt giống), CG đồng thời vi phạm hai kỳ vọng lý thuyết (Bảng~\ref{tab:nghich}, Hình~\ref{fig:nghich}):
+\begin{enumerate}
+    \item \textbf{Mất tính liên hợp, vượt ngưỡng $n$ bước:} trong số học chính xác, CG dừng sau tối đa $n = 80$ bước. Tuy nhiên, từ $\kappa = 10^4$ trở lên, số vòng lặp trung bình tăng lên 149 bước, đạt 319,4 bước ở $\kappa = 10^6$ và 261,8 bước ở $\kappa = 10^8$ (nhiều nhất gấp gần 4 lần $n$).
+    \item \textbf{Dừng sớm ảo (phần dư nhỏ không đồng nghĩa nghiệm đúng):} ở mọi mức $\kappa$, CG đều báo hội tụ $100\%$ với phần dư tương đối dưới $10^{-6}$. Thế nhưng sai số nghiệm thật $\|\mathbf{x}_k - \mathbf{x}^\star\|_2 / \|\mathbf{x}^\star\|_2$ tăng vọt từ $9{,}72 \times 10^{-6}$ ($\kappa = 10^2$) lên $3{,}24 \times 10^{-2}$ (khoảng 3,24\% ở $\kappa = 10^6$) và $4{,}79 \times 10^{-1}$ (khoảng 47,9\% ở $\kappa = 10^8$). Khi $\kappa\cdot\mathrm{tol}\ge1$, gradient theo các hướng phẳng nhất đã nhỏ hơn ngưỡng ngay từ đầu, nên CG dừng khi chưa giải các hướng đó.
+\end{enumerate}
 
 \begin{table}[!htb]
-\centering\small
-\caption{Bảng quyết định rút từ số liệu của nhóm. Dấu $\star$: trường hợp lựa chọn quen dùng là lựa chọn sai.}
-\label{tab:quyetdinh}
-\begin{tabularx}{\textwidth}{@{}cP{4.5cm}P{3.1cm}L@{}}
+\centering\footnotesize
+\begin{tabular}{cccc}
 \toprule
- & Đặc tính đo được & Chọn & Bằng chứng \\
+\textbf{Mức $\kappa$} & \textbf{Vòng lặp TB} & \textbf{Phần dư TB ($\|\mathbf{r}\|/\|\mathbf{r}_0\|$)} & \textbf{Sai số nghiệm TB} \\
 \midrule
-1 & Hàm bậc hai, phổ trải đều, $\kappa\le50$, $n=80$, biết $L$ và $\mu$ & Nesterov & Ở $\kappa=50$: \SL{t/nes/trai/50}~ms so với \SL{t/cg/trai/50}~ms của CG, nhanh hơn ở \SL{cap/nes/cg/trai/50} hạt giống dù nhiều vòng hơn \\
+$10^2$ & 47,6 & $7{,}27 \times 10^{-7}$ & $9{,}72 \times 10^{-6}$ \\
+$10^4$ & 149 & $8{,}38 \times 10^{-7}$ & $5{,}00 \times 10^{-4}$ \\
+$10^6$ & 319,4 & $8{,}11 \times 10^{-7}$ & $3{,}24 \times 10^{-2}$ \\
+$10^8$ & 261,8 & $7{,}61 \times 10^{-7}$ & $4{,}79 \times 10^{-1}$ \\
+\bottomrule
+\end{tabular}
+\caption{Kết quả thí nghiệm nghịch của CG ($n = 80$, $\mathrm{tol} = 10^{-6}$, 5 hạt giống; \texttt{results/thi\_nghiem\_nghich.csv}).}
+\label{tab:nghich}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=.64\textwidth]{hinh_thi_nghiem_nghich.png}
+\caption{Thí nghiệm nghịch của CG: số vòng vượt $n$ (trái), và phần dư đạt ngưỡng trong khi sai số nghiệm lớn dần (phải).}
+\label{fig:nghich}
+\end{figure}
+
+\textbf{Nesterov khi biết sai $\mu$ (\texttt{nesterov\_sai\_mu}, phụ trách: Nguyễn Thị Thu Hiền).} Ở $\kappa=10^4$, Nesterov với $\mu$ đúng cần 735,8 vòng; với $\hat\mu=0{,}01\mu$ cần 5\,201 vòng (quán tính thừa gây dao động), với $\hat\mu=10\mu$ cần 2\,485 vòng (quán tính thiếu). Đặc tính gây thua ở đây là sai lệch của $\mu$, không phải $\kappa$.
+
+\subsection{Bảng quyết định (phụ trách: Nguyễn Thị Thu Hiền)}
+Bảng~\ref{tab:quyetdinh} chỉ có giá trị trong phạm vi đã thử: ma trận đặc, $n\le800$, $\mathrm{tol}=10^{-6}$.
+\begin{table}[!htb]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}P{4.6cm}P{3.4cm}L@{}}
+\toprule
+\textbf{Đặc tính đo được ($X$)} & \textbf{Chọn ($Y$)} & \textbf{Bằng chứng số liệu ($Z$)} \\
+\midrule
+1. Bài toán SPD, phổ gom cụm (dù $\kappa$ lớn) & \texttt{cg} & Độ dốc vòng lặp chỉ 0,101 ($R^2 =$ 0,634), hội tụ $100\%$; GD có độ dốc 0,934. Ở $\kappa=3000$, L-BFGS chậm hơn 8,2 lần. \\
 \addlinespace
-2 & Hàm bậc hai, phổ trải đều, $\kappa\ge1000$; hoặc $n=800$ với $\kappa=100$ & CG & Ở $n=80$, $\kappa=3000$: \SL{v/cg/trai/3000} vòng, so với \SL{v/lb/trai/3000} (L-BFGS), \SL{v/nes/trai/3000} (Nesterov), \SL{v/gd/trai/3000} (GD). Ở $n=800$, $\kappa=100$: nhanh hơn Nesterov ở \SL{cap/cg/nes/ntrai/800} hạt giống \\
+2\,$\star$. Bài toán SPD rất xấu điều kiện ($\kappa \ge 10^6$) & Không tin phần dư dừng \texttt{tol} $= 10^{-6}$ của \texttt{cg}; $n$ nhỏ thì giải trực tiếp & Mặc định phổ biến coi phần dư $< 10^{-6}$ là nghiệm chính xác, nhưng thực đo sai số nghiệm đạt 3,24\% ($\kappa=10^6$) và 47,9\% ($\kappa=10^8$). Giải trực tiếp ở $\kappa=10^6$ chỉ sai $1{,}0\times 10^{-11}$. \\
 \addlinespace
-3\,$\star$ & Hàm bậc hai, phổ gom cụm (5 trị riêng lớn, còn lại trong $[1;\,1{,}05]$), mọi $\kappa$ đã thử & CG, không dùng L-BFGS theo thói quen & Ở $\kappa=3000$: \SL{v/cg/cum/3000} so với \SL{v/lb/cum/3000} vòng; L-BFGS chậm hơn \SL{r/cum_t_lb_cg} lần \\
+3. Hồi quy Ridge lệch thang cực lớn (từ $10^7$, $\lambda=10^{-12}$), cần sai số dưới cỡ $10^{-9}$ & Giải qua SVD thay vì lập $X^\top X$ & Độ lệch tương đối giữa $\mathbf{w}_{\mathrm{normal}}$ và $\mathbf{w}_{\mathrm{SVD}}$ tăng từ $5{,}83 \times 10^{-14}$ lên $4{,}90 \times 10^{-9}$ khi độ lệch thang tăng tới $10^8$. \\
 \addlinespace
-4 & Ridge, các đặc trưng lệch thang $s\ge15$ (ở đây $\kappa\ge$ \SL{kappa/ridge/15}) & CG, tránh GD & Ở $s=40$: CG \SL{v/cg/ridge/40} vòng, GD chưa hội tụ sau 60\,000 vòng \\
+4. Hessian thay đổi theo $\mathbf{w}$ (Logistic $L_2$, cận $\kappa$ từ 373 đến 37\,190) & \texttt{lbfgs} & Nhanh hơn CG phi tuyến 2,3--3,0 lần dù số vòng xấp xỉ nhau; GD chạm trần ở $\lambda=0{,}01$. \\
 \addlinespace
-5 & Hessian thay đổi theo $w$ (Logistic, cận $\kappa$ từ \SL{kappa/log/1} đến \SL{kappa/log/0.01}) & L-BFGS & Nhanh hơn CG phi tuyến \SL{r/log_t_cg_lb/min}--\SL{r/log_t_cg_lb/max} lần, dù số vòng xấp xỉ nhau \\
+5. SPD, phổ trải đều, $\kappa\le50$, $n=80$, biết $L$ và $\mu$ & \texttt{nesterov} & Ở $\kappa=50$: 0,655~ms so với 0,921~ms của CG, nhanh hơn ở 5/5 hạt giống dù nhiều vòng hơn. \\
 \addlinespace
-6 & Không biết $\mu$, có thể sai từ 10 lần trở lên & CG hoặc L-BFGS, tránh Nesterov & Nesterov cần gấp \SL{r/saimu/10} lần số vòng khi $\hat\mu=10\mu$, gấp \SL{r/saimu/0.01} lần khi $\hat\mu=0{,}01\mu$ \\
+6. SPD, phổ trải đều, $\kappa\ge1000$; hoặc $n=800$ với $\kappa=100$ & \texttt{cg} & Ở $\kappa=3000$: 114,2 vòng so với 253,2 (L-BFGS), 437,6 (Nesterov), 15\,653 (GD). Ở $n=800$: nhanh hơn Nesterov ở 4/5 hạt giống. \\
 \addlinespace
-7\,$\star$ & $\kappa\ge10^6$, cần nghiệm chính xác, $n$ nhỏ & Giải trực tiếp, không tin tiêu chuẩn dừng theo gradient & Ở $\kappa=10^6$: CG báo hội tụ nhưng sai số \SL{ephantram/cg/cgon/1e+06}\%; giải trực tiếp sai \SL{lamtron/1e+06} \\
+7. Không biết $\mu$, có thể sai từ 10 lần trở lên & \texttt{cg} hoặc \texttt{lbfgs}, tránh \texttt{nesterov} & Số vòng của Nesterov tăng 3,4 lần khi $\hat\mu=10\mu$ và 7,1 lần khi $\hat\mu=0{,}01\mu$. \\
 \bottomrule
 \end{tabularx}
+\caption{Bảng quyết định dựa trên đặc tính đo được. Dấu $\star$: trường hợp lựa chọn mặc định phổ biến là sai.}
+\label{tab:quyetdinh}
 \end{table}
 
-Giữa dòng 1 và dòng 2 là vùng chuyển tiếp ($\kappa$ từ khoảng 50 đến 1000 khi $n=80$). Trong số liệu này CG đã nhanh hơn ở $\kappa=200$, nhưng chênh lệch nhỏ (\SL{t/cg/trai/200} so với \SL{t/nes/trai/200}~ms) nên chúng tôi không đặt ngưỡng tại đó. Vị trí ngưỡng phụ thuộc máy và thư viện, vì nó do chi phí mỗi vòng quyết định. Dòng 2 và 3 có cùng $\kappa$ mà số vòng của CG khác nhau \SL{r/trai_cum/cg} lần. Đây là câu trả lời ngắn cho tên đề tài: \emph{số điều kiện quyết định số vòng của GD và Nesterov, còn với CG và L-BFGS nó chỉ cho một phần câu trả lời, phần còn lại nằm ở phân bố phổ.}
+Giữa dòng 5 và dòng 6 ($\kappa$ từ khoảng 50 đến 1000) là vùng chuyển tiếp; ngưỡng ở đó phụ thuộc máy và thư viện nên nhóm không kết luận. \textbf{Trả lời câu hỏi của đề tài:} số điều kiện quyết định số vòng của GD và Nesterov; với CG và L-BFGS nó chỉ cho một phần câu trả lời, phần còn lại nằm ở phân bố phổ.
 
-\subsection{Thí nghiệm nghịch}
-\begin{NHAP}{Nháp mục 6.2. Có thể thay một phần lời bằng hình \tep{results/hinh_thi_nghiem_nghich.png} nếu còn chỗ (tối đa 10 trang).}
-\textbf{Nghịch 1: CG, thuật toán ít vòng nhất trên hàm bậc hai, cho nghiệm sai mà vẫn báo hội tụ.} Giữ phổ trải đều, $n=80$, $\varepsilon=10^{-6}$ và tăng $\kappa$ (\tep{results/thi_nghiem_nghich.csv}):
-\begin{center}\small
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-$\kappa$ & $10^2$ & $10^4$ & $10^6$ & $10^8$\\
-\midrule
-Số vòng CG (lý thuyết: tối đa $n=80$) & \SL{v/cg/cgon/100} & \SL{v/cg/cgon/10000} & \SL{v/cg/cgon/1e+06} & \SL{v/cg/cgon/1e+08}\\
-Sai số nghiệm khi dừng & \SL{e/cg/cgon/100} & \SL{e/cg/cgon/10000} & \SL{ephantram/cg/cgon/1e+06}\% & \SL{ephantram/cg/cgon/1e+08}\%\\
-Sai số khi giải trực tiếp & \SL{lamtron/100} & \SL{lamtron/10000} & \SL{lamtron/1e+06} & \SL{lamtron/1e+08}\\
-\bottomrule
-\end{tabular}
-\end{center}
-Có hai nguyên nhân khác nhau. \emph{Số vòng vượt $n$} vì làm tròn làm các hướng tìm kiếm mất dần tính liên hợp, nên bảo đảm ``dừng sau $n$ vòng'' không còn đúng. \emph{Nghiệm sai lớn} vì tiêu chuẩn~\eqref{eq:dung} không nhìn thấy các hướng phẳng: khi $\kappa>1/\varepsilon$, thành phần gradient theo hướng có $\lambda_i<\varepsilon L$ đã nhỏ hơn ngưỡng ngay từ đầu, nên CG dừng khi chưa giải chúng. Ở $\kappa=10^8$, khoảng một phần tư số trị riêng rơi vào vùng này. Điều này phù hợp với việc số vòng ở $10^8$ ít hơn ở $10^6$. Đặc tính gây thua là tích $\kappa\varepsilon$: khi nó đạt cỡ 1 thì phải siết $\varepsilon$ hoặc giải trực tiếp.
-
-\textbf{Nghịch 2: Nesterov khi biết sai $\mu$.} Ở $\kappa=10^4$, Nesterov với $\mu$ đúng cần \SL{v/nes/saimu/1} vòng; với $\hat\mu=0{,}01\mu$ cần \SL{v/nes/saimu/0.01} vòng, và với $\hat\mu=10\mu$ cần \SL{v/nes/saimu/10} vòng. Đặc tính gây thua là sai lệch của $\mu$, không phải $\kappa$.
-\end{NHAP}
-
-% =====================================================================
 \section{Định lượng bất định}
 \label{sec:batdinh}
-\begin{NHAP}{Nháp mục 7. Mã khoảng tin cậy nằm trong \tep{src/do_dac.py}; hãy chắc rằng bạn giải thích được công thức và giả định.}
-\textbf{Phương pháp và giả định.} Mỗi cấu hình có 5 hạt giống. Số vòng và sai số thay đổi vì mỗi hạt giống sinh một bài toán khác; thời gian còn thay đổi vì trạng thái máy. Khoảng tin cậy 95\% cho trung bình được lập theo hai cách (\tep{results/khoang_tin_cay.csv}). \emph{Student-$t$}: $\bar x\pm2{,}776\,s_x/\sqrt5$ với $s_x$ là độ lệch chuẩn mẫu, giả định các hạt giống độc lập và giá trị đo gần chuẩn. \emph{Bootstrap phân vị}: lấy mẫu lại 2000 lần, không cần giả định chuẩn nhưng cần mẫu đủ lớn. Với 5 mẫu, khoảng bootstrap chỉ rộng bằng \SL{ktc/tilerong} lần khoảng Student-$t$ (trung vị), tức là quá lạc quan, nên báo cáo dùng Student-$t$. Kiểm thử \tep{tests/test_all.py} mô phỏng 4000 bộ 5 mẫu chuẩn và xác nhận khoảng Student-$t$ chứa trung bình đúng trong $95\pm1{,}5$\% số lần.
 
-\textbf{Độ dốc theo $\kappa$.} Trên phổ trải đều, khoảng 95\% của độ dốc là \SL{dockc/gd} với GD và \SL{dockc/nes} với Nesterov (5 mức $\kappa$, 3 bậc tự do). Hai khoảng không chứa 1 và $0{,}5$, nên phần thấp hơn lý thuyết không giải thích được bằng nhiễu; nguyên nhân đã nêu ở mục~\ref{sec:chiphi}.
+\textbf{Phương pháp và giả định.} Mỗi cấu hình có 5 hạt giống. Số vòng và sai số thay đổi vì mỗi hạt giống sinh một bài toán khác; thời gian còn thay đổi vì trạng thái máy. Khoảng tin cậy 95\% cho trung bình được lập theo hai cách (\texttt{results/khoang\_tin\_cay.csv}). \emph{Student-$t$}: $\bar x\pm2{,}776\,s_x/\sqrt5$, giả định các hạt giống độc lập và giá trị đo gần chuẩn. \emph{Bootstrap phân vị}: lấy mẫu lại 2000 lần, không cần giả định chuẩn nhưng cần mẫu đủ lớn. Với 5 mẫu, khoảng bootstrap chỉ rộng bằng 0,62 lần khoảng Student-$t$ (trung vị), tức là quá lạc quan, nên báo cáo dùng Student-$t$.
 
-\textbf{Chênh lệch thời gian.} Chúng tôi lập khoảng Student-$t$ cho hiệu $\log$ thời gian \emph{trong từng hạt giống}, rồi đổi ngược thành tỉ số (Bảng~\ref{tab:tiso}). Khoảng không chứa 1 nghĩa là chênh lệch vượt mức nhiễu.
+\textbf{Độ dốc theo $\kappa$.} Trên phổ trải đều, khoảng 95\% của độ dốc là [0,86; 0,92] với GD và [0,43; 0,48] với Nesterov (5 mức $\kappa$, 3 bậc tự do). Hai khoảng không chứa $1$ và $0{,}5$, nên phần thấp hơn lý thuyết không giải thích được bằng nhiễu; nguyên nhân đã nêu ở Mục~\ref{sec:chiphi}.
+
+\textbf{Chênh lệch thời gian.} Khoảng Student-$t$ được lập cho hiệu $\log$ thời gian \emph{trong từng hạt giống}, rồi đổi ngược thành tỉ số (Bảng~\ref{tab:tiso}). Khoảng không chứa 1 nghĩa là chênh lệch vượt mức nhiễu.
 \begin{table}[!htb]
-\centering\small
-\caption{Tỉ số thời gian và khoảng tin cậy 95\% theo cặp, tính từ \tep{results/chi_tiet_thuc_nghiem.csv}.}
-\label{tab:tiso}
+\centering\footnotesize
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-CG / Nesterov, $n=80$ & $\kappa=10$ & $\kappa=50$ & $\kappa=200$ & $\kappa=3000$\\
- & \SL{sc/cg/nes/trai/10} & \SL{sc/cg/nes/trai/50} & \SL{sc/cg/nes/trai/200} & \SL{sc/cg/nes/trai/3000}\\
-CG / Nesterov, $\kappa=100$ & $n=400$ & $n=800$ & & \\
- & \SL{sc/cg/nes/ntrai/400} & \SL{sc/cg/nes/ntrai/800} & & \\
-\midrule
-L-BFGS / CG, Logistic & $\lambda=1$ & $\lambda=0{,}1$ & $\lambda=0{,}01$ & \\
- & \SL{sc/lb/cg/log/1} & \SL{sc/lb/cg/log/0.1} & \SL{sc/lb/cg/log/0.01} & \\
+CG / Nesterov, $n=80$ & $\kappa=10$: 1,83 [1,35; 2,48] & $\kappa=50$: 1,46 [1,00; 2,12] & $\kappa=3000$: 0,48 [0,38; 0,60]\\
+CG / Nesterov, $\kappa=100$ & $n=400$: 0,93 [0,85; 1,01] & $n=800$: 0,79 [0,63; 0,99] & \\
+L-BFGS / CG, Logistic & $\lambda=1$: 0,41 [0,26; 0,64] & $\lambda=0{,}1$: 0,42 [0,22; 0,80] & $\lambda=0{,}01$: 0,36 [0,22; 0,60] \\
 \bottomrule
 \end{tabular}
+\caption{Tỉ số thời gian và khoảng tin cậy 95\% theo cặp, tính từ \texttt{results/chi\_tiet\_thuc\_nghiem.csv}.}
+\label{tab:tiso}
 \end{table}
 
-\noindent Chắc nhất là L-BFGS nhanh hơn CG trên Logistic, và CG nhanh hơn Nesterov ở $\kappa$ lớn. Yếu hơn là $\kappa=50$, nơi cận dưới gần chạm 1, và $n=400$, nơi khoảng chứa 1; vì vậy bảng quyết định không dùng mức $n=400$.
+Chắc nhất là L-BFGS nhanh hơn CG trên Logistic, và CG nhanh hơn Nesterov ở $\kappa=3000$. Yếu hơn là $\kappa=50$, nơi cận dưới gần chạm 1, và $n=400$, nơi khoảng chứa 1; vì vậy bảng quyết định không dùng mức $n=400$.
 
-\textbf{Khi nào các khoảng này không đáng tin.} (i) Khi dữ liệu lệch mạnh: \SL{ktc/am/ss}/\SL{ktc/so/ss} cấu hình có cận dưới của sai số nghiệm âm, điều không thể xảy ra, nên các khoảng đó chỉ đọc như cỡ độ lớn. (ii) Khi độ rộng bằng 0: \SL{ktc/khong/vong} cấu hình có số vòng giống hệt nhau ở cả 5 hạt giống, trong đó hai cấu hình là GD chạm trần; điều này không có nghĩa là không có bất định. (iii) Khi đổi máy, thư viện hoặc chạy vào lúc khác: khoảng tin cậy không bao gồm các nguồn này (mục~\ref{sec:hanche}).
-\end{NHAP}
+\textbf{Khi nào các khoảng này không đáng tin.} (i) Khi dữ liệu lệch mạnh: 11/107 cấu hình có cận dưới của sai số nghiệm âm, điều không thể xảy ra. (ii) Khi chạm trần \texttt{max\_iter}: GD ở Ridge $s_{\max}=40$ và Logistic $\lambda=0{,}01$ có đúng 60\,000 vòng ở cả 5 hạt giống nên khoảng rộng bằng 0; đó là giới hạn của phép đo, không phải sự chắc chắn, và các lượt này bị loại khỏi hồi quy. (iii) Khi đổi máy hoặc thư viện: khoảng tin cậy không bao gồm các nguồn này.
 
-% =====================================================================
 \section{Hạn chế, dự đoán sai và điều sẽ làm khác}
 \label{sec:hanche}
 
-\subsection{Đối chiếu với tệp dự đoán}
-Tệp \tep{report/du_doan.md} ghi ngày 17/12/2026, trước khi chạy thí nghiệm, và được giữ nguyên. Thiết lập chạy thật khác thiết lập giả định ở bốn điểm, nên một số dự đoán chỉ đối chiếu được về xu hướng:
-\begin{itemize}
-\item $\varepsilon=10^{-6}$ thay vì $10^{-8}$, và $n=80$ thay vì $100$ trong phần quét $\kappa$;
-\item phần quét chính dừng ở $\kappa=3000$ thay vì $10^4$ (mốc $10^4$ chỉ có trong các thí nghiệm phụ, không có L-BFGS);
-\item bài toán bậc hai xuất phát từ $x_0$ ngẫu nhiên thay vì $x_0=0$;
-\item phổ gom cụm có một cụm và 5 trị riêng lớn, thay vì 3 cụm hẹp.
-\end{itemize}
+\textbf{Đối chiếu với \texttt{report/du\_doan.md}.} Tệp dự đoán được giữ nguyên. Thiết lập chạy thật khác giả định trong tệp: $\mathrm{tol}=10^{-6}$ thay vì $10^{-8}$, $n=80$ thay vì $100$, quét chính dừng ở $\kappa=3000$ thay vì $10^4$, $\mathbf{x}_0$ của bài bậc hai là ngẫu nhiên thay vì $\mathbf{0}$, và phổ gom cụm có một cụm cùng 5 trị riêng lớn thay vì 3 cụm.
 
 \begin{table}[!htb]
-\centering\small
-\caption{Đối chiếu bảy dự đoán với số đo.}
-\label{tab:dudoan}
-\begin{tabularx}{\textwidth}{@{}cP{4.6cm}LP{1.9cm}@{}}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}cP{6.2cm}LP{2.4cm}@{}}
 \toprule
- & Dự đoán & Đo được & Kết luận \\
+ & \textbf{Dự đoán} & \textbf{Đo được} & \textbf{Kết luận} \\
 \midrule
-D1 & Số vòng: CG $<$ L-BFGS $<$ Nesterov $<$ GD. Thời gian: CG $<$ Nesterov $<$ L-BFGS $<$ GD. Nesterov cần vài nghìn vòng & Đúng cả hai thứ hạng ở $\kappa=3000$ (Bảng~\ref{tab:haithuoc}). Nhưng ở $\kappa=10^4$, Nesterov chỉ cần \SL{v/nes/saimu/1} vòng & Đúng thứ hạng, sai độ lớn \\
-\addlinespace
-D2 & $\kappa$ tăng 100 lần: GD tăng gần 100 lần, Nesterov khoảng 10, CG không quá 10, L-BFGS không quá khoảng 10 & Từ $\kappa=10$ đến $1000$: GD \SL{r/kappa100/gd} lần, Nesterov \SL{r/kappa100/nes}, CG \SL{r/kappa100/cg}, L-BFGS \SL{r/kappa100/lb} & Đúng, riêng GD thấp hơn dự đoán \\
-\addlinespace
-D3 & Phổ gom cụm: CG giảm nhiều nhất, L-BFGS giảm ít hơn, GD và Nesterov gần như giữ nguyên bậc độ lớn & Ở $\kappa=3000$: CG giảm \SL{r/trai_cum/cg} lần, L-BFGS \SL{r/trai_cum/lb} lần; GD và Nesterov \emph{tăng} \SL{r/cum_tang/gd}\% và \SL{r/cum_tang/nes}\% & Đúng \\
-\addlinespace
-D4 & $s$ tăng thì $\kappa$ tăng cỡ $s^2$; GD chậm đi rõ nhất & $s$ từ 1 lên 40: $\kappa$ tăng \SL{r/kappa_ridge/40} lần, không phải \SL{r/s2/40}. GD chậm đi nhiều nhất & Sai về bậc của $\kappa$ \\
-\addlinespace
-D5 & Tương quan càng cao, mọi thuật toán càng cần nhiều vòng & Với $s=5$: $\rho=0$ có $\kappa\approx$ \SL{kappa/nridge/100}, CG cần \SL{v/cg/nridge/100} vòng, L-BFGS \SL{v/lb/nridge/100}; $\rho=0{,}9$ có $\kappa\approx$ \SL{kappa/ridge/5}, cả hai chỉ cần \SL{v/cg/ridge/5} vòng & Sai với CG và L-BFGS \\
-\addlinespace
-D6 & $\lambda$ tăng thì khoảng cách thu hẹp; ở $\kappa\approx10$, GD có thể không chậm hơn L-BFGS & Tỉ số vòng GD/L-BFGS giảm từ \SL{r/log_v_gd_lb/0.1} ($\lambda=0{,}1$) còn \SL{r/log_v_gd_lb/1} ($\lambda=1$). Ở $\kappa=10$, GD nhanh hơn ở \SL{cap/gd/lb/trai/10} hạt giống & Đúng \\
-\addlinespace
-D7 & Logistic: L-BFGS cần ít vòng hơn CG phi tuyến & $\lambda=1$; $0{,}1$; $0{,}01$: L-BFGS \SL{v/lb/log/1}; \SL{v/lb/log/0.1}; \SL{v/lb/log/0.01} vòng, CG \SL{v/cg/log/1}; \SL{v/cg/log/0.1}; \SL{v/cg/log/0.01} vòng & Sai \\
+D1 & Số vòng: CG $<$ L-BFGS $<$ Nesterov $<$ GD; thời gian: CG $<$ Nesterov $<$ L-BFGS $<$ GD; Nesterov cần vài nghìn vòng & Đúng cả hai thứ hạng ở $\kappa=3000$. Nhưng ở $\kappa=10^4$, Nesterov chỉ cần 735,8 vòng & Đúng thứ hạng, sai độ lớn \\
+D2 & $\kappa$ tăng 100 lần: GD tăng gần 100 lần, Nesterov khoảng 10, CG và L-BFGS không quá khoảng 10 & Từ $\kappa=10$ đến $1000$: GD 62,5 lần, Nesterov 8,4, CG 4,3, L-BFGS 7,2 & Đúng, GD thấp hơn dự đoán \\
+D3 & Phổ gom cụm: CG giảm nhiều nhất, L-BFGS ít hơn, GD và Nesterov giữ bậc độ lớn & Ở $\kappa=3000$: CG giảm 13,6 lần, L-BFGS 5,9 lần & Đúng \\
+D4 & Lệch thang $s$ làm $\kappa$ tăng cỡ $s^2$ & $s$ từ 1 lên 40: $\kappa$ tăng 216 lần, không phải 1\,600 & Sai về bậc \\
+D5 & Tương quan càng cao, mọi thuật toán càng cần nhiều vòng & $s=5$: $\rho=0$ thì CG cần 31 vòng, L-BFGS 35,8; $\rho=0{,}9$ cả hai chỉ cần 12,2 vòng & Sai với CG và L-BFGS \\
+D6 & $\lambda$ tăng thì khoảng cách thu hẹp; ở $\kappa\approx10$, GD có thể không chậm hơn L-BFGS & Tỉ số vòng GD/L-BFGS giảm từ 343 ($\lambda=0{,}1$) còn 104 ($\lambda=1$). Ở $\kappa=10$, GD nhanh hơn ở 5/5 hạt giống & Đúng \\
+D7 & Logistic: L-BFGS cần ít vòng hơn CG & $\lambda=0{,}01$: L-BFGS 220,8 vòng, CG 210,6 & Sai \\
 \bottomrule
 \end{tabularx}
+\caption{Đối chiếu bảy dự đoán với số đo.}
+\label{tab:dudoan}
 \end{table}
 
-\paragraph{Vì sao các dự đoán này sai.}
+\textbf{Vì sao sai.} \emph{D1, D2:} nhóm bỏ qua việc gradient theo hướng phẳng đã nhỏ từ đầu (Mục~\ref{sec:chiphi}), và \texttt{tol} thật lỏng hơn. \emph{D4:} các thang ở giữa trải đều theo log, nên khi tương quan mạnh, $L$ tỉ lệ với trung bình của bình phương các thang, khoảng $(s^2-1)/(2\ln s)$; công thức này cho 217 lần ở $s=40$, khớp số đo. \emph{D5:} tương quan chung tạo một trị riêng rất lớn đứng riêng, CG xử lý nó trong khoảng một vòng, còn phần phổ còn lại hẹp hơn; so sánh này chưa chặt vì hai cấu hình có $n$ khác nhau (100 và 80). \emph{D7:} lợi thế của L-BFGS nằm ở thời gian, không ở số vòng.
+
+\smallskip
+\textbf{Hạn chế đã biết:}
 \begin{itemize}
-\item \textbf{D1, độ lớn của Nesterov.} Một phần do $\varepsilon$ thật lỏng hơn. Phần khác do chúng tôi bỏ qua việc gradient theo hướng phẳng vốn đã nhỏ từ đầu (mục~\ref{sec:chiphi}). Cùng lý do này làm GD ở D2 tăng ít hơn 100 lần.
-\item \textbf{D4.} $s$ là tỉ số giữa thang lớn nhất và nhỏ nhất, nhưng các thang ở giữa trải đều theo log. Khi các đặc trưng tương quan mạnh, $L$ tỉ lệ với \emph{trung bình} của bình phương các thang, bằng khoảng $(s^2-1)/(2\ln s)$, chứ không phải với $s^2$. Công thức này cho mức tăng \SL{r/lythuyet_s2/5}; \SL{r/lythuyet_s2/15}; \SL{r/lythuyet_s2/40} lần ở $s=5;15;40$, và số đo là \SL{r/kappa_ridge/5}; \SL{r/kappa_ridge/15}; \SL{r/kappa_ridge/40} lần.
-\item \textbf{D5.} Tương quan chung giữa mọi đặc trưng tạo ra một trị riêng rất lớn tách khỏi phần còn lại, nên $\kappa$ tăng mạnh. CG xử lý một trị riêng đơn lẻ chỉ trong khoảng một vòng, và phần phổ còn lại hẹp hơn trước, vì phần biến thiên riêng của mỗi đặc trưng bị nhân với $1-\rho=0{,}1$. GD và Nesterov thì đúng như dự đoán (Nesterov tăng từ \SL{v/nes/nridge/100} lên \SL{v/nes/ridge/5} vòng). So sánh này chưa chặt vì hai cấu hình có $n$ khác nhau (100 và 80).
-\item \textbf{D7.} Hai thuật toán cần số vòng gần bằng nhau, và khoảng tin cậy chồng lên nhau ở cả ba mức $\lambda$. Lợi thế của L-BFGS có thật nhưng nằm ở thời gian, không ở số vòng.
+    \item Dữ liệu là dữ liệu tổng hợp; số hạt giống là $5$ (cỡ mẫu khá nhỏ); trên \texttt{bac\_hai\_trai\_deu}, việc cố định $n = 80$ làm CG chưa thể hiện rõ bậc xấu nhất $0{,}5$.
+    \item Thời gian đo có nhiễu: một lần chạy trước trên cùng máy cho Nesterov nhanh hơn CG ở $\kappa=200$, ngược với lần chạy này, nên bảng quyết định không kết luận ở vùng đó.
+    \item GD và Nesterov được cho sẵn $L$, $\mu$ chính xác. Với Logistic, $\kappa$ chỉ là cận: ở $\lambda=0{,}01$, cận là 37\,190 còn giá trị tại nghiệm trung bình là 14\,240.
+    \item Chỉ có 4 cỡ $n$, từ 100 đến 800, nên chưa quan sát trọn vẹn bậc 2 của thời gian; chưa thử ma trận thưa.
 \end{itemize}
 
-\subsection{Hạn chế}
-\begin{itemize}
-\item \textbf{Thời gian đo có nhiễu} (mục~\ref{sec:chiphi}). Kết luận về thời gian dựa trên so cặp, và với 5 hạt giống, thắng 5/5 vẫn có xác suất $2/2^5\approx6\%$ xảy ra do ngẫu nhiên nếu hai thuật toán thật ra ngang nhau. So cặp cũng không loại hết ảnh hưởng của trạng thái máy: một lần chạy trước trên cùng máy cho Nesterov nhanh hơn CG ở $\kappa=200$, ngược với số liệu trong báo cáo. Vì vậy bảng quyết định chỉ kết luận ở những vùng mà hai lần chạy cho cùng thứ tự.
-\item \textbf{Đã tin vào $L$ và $\mu$ chính xác.} Kết quả của GD và Nesterov là trường hợp thuận lợi nhất. Trong thực tế phải ước lượng hai hằng số này, và chi phí đó chưa được đo.
-\item \textbf{Với Logistic, $\kappa$ là cận trên.} Ở $\lambda=0{,}01$, cận là \SL{kappa/log/0.01} trong khi giá trị tại nghiệm trung bình là \SL{kappasao/0.01}. Độ dốc theo $\kappa$ của họ này vì thế chỉ mang tính tham khảo. Chi phí theo $n$ cũng chưa được đo trên Logistic.
-\item \textbf{Phạm vi $n$ nhỏ.} Chỉ có 4 cỡ, từ 100 đến 800, nên chưa quan sát trọn vẹn bậc 2 của thời gian. Chưa thử ma trận thưa.
-\item \textbf{GD chạm trần 60\,000 vòng} ở hai cấu hình khó nhất, nên số vòng thật của nó ở đó chưa biết; độ dốc của GD trên Ridge và Logistic chỉ dựa trên các cấu hình dễ hơn.
-\end{itemize}
+% >>> THU HIỀN: đoạn dưới đây cần viết lại bằng lời của chính bạn trước khi nộp.
+\textbf{Điều sẽ làm khác:} Bổ sung tiền điều kiện (preconditioning) cho CG ở $\kappa \ge 10^6$ để giảm số điều kiện hiệu dụng, từ đó giảm cả hiện tượng mất tính liên hợp lẫn dừng sớm ảo; và mở rộng kích cỡ $n$ lớn hơn khi đo riêng độ dốc $\kappa^{0{,}5}$ của CG.
+% <<< hết đoạn cần viết lại.
 
-\subsection{Điều sẽ làm khác}
-\begin{itemize}
-\item Khoá thiết lập ($n$, $\varepsilon$, $x_0$, dạng phổ) trước khi viết dự đoán, để mọi dự đoán đối chiếu được trực tiếp.
-\item Thêm một phép quét riêng theo $\rho$ và một phép quét theo bộ nhớ $m$ của L-BFGS. Hai phép này kiểm chứng được giải thích ở D5 và ở mục~\ref{sec:chiphi}.
-\item Đếm số lần tính gradient bên cạnh số vòng lặp. Đại lượng này không có nhiễu và công bằng hơn khi so thuật toán có tìm theo đường với thuật toán bước cố định.
-\item Tăng số hạt giống và số lần bấm giờ, đo thêm vài mức $\kappa$ từ 50 đến 1000 để xác định ngưỡng chuyển giữa Nesterov và CG, và mở rộng $n$ tới vài nghìn.
-\end{itemize}
-\XACNHAN{Bốn ý trên chỉ là gợi ý rút ra từ số liệu. Hãy thay bằng lời của bạn trước khi nộp, vì hội đồng có thể hỏi thẳng phần này.}
+\smallskip
+{\footnotesize\textbf{Tài liệu.} [1] Y. Nesterov, \emph{Lectures on Convex Optimization}, 2nd ed., Springer, 2018. [2] J. Nocedal, S. J. Wright, \emph{Numerical Optimization}, 2nd ed., Springer, 2006. [3] D. C. Liu, J. Nocedal, ``On the limited memory BFGS method for large scale optimization'', \emph{Mathematical Programming}, 45, 503--528, 1989.\par}
 
-\begin{thebibliography}{9}\small
-\bibitem{nesterov} Y. Nesterov, \emph{Lectures on Convex Optimization}, 2nd ed., Springer, 2018.
-\bibitem{nocedal} J. Nocedal, S. J. Wright, \emph{Numerical Optimization}, 2nd ed., Springer, 2006.
-\bibitem{liu} D. C. Liu, J. Nocedal, ``On the limited memory BFGS method for large scale optimization'', \emph{Mathematical Programming}, 45, 503--528, 1989.
-\end{thebibliography}
 \end{document}

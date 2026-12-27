@@ -486,7 +486,7 @@ D7 & Logistic: L-BFGS cần ít vòng hơn CG & $\lambda=0{,}01$: L-BFGS 220,8 v
     \item Chỉ có 4 cỡ $n$, từ 100 đến 800, nên chưa quan sát trọn vẹn bậc 2 của thời gian; chưa thử ma trận thưa.
 \end{itemize}
 
-
+\textbf{Điều sẽ làm khác:} Bổ sung tiền điều kiện (preconditioning) cho CG ở $\kappa \ge 10^6$ để giảm số điều kiện hiệu dụng, từ đó giảm cả hiện tượng mất tính liên hợp lẫn dừng sớm ảo; và mở rộng kích cỡ $n$ lớn hơn khi đo riêng độ dốc $\kappa^{0{,}5}$ của CG.
 \smallskip
 {\footnotesize\textbf{Tài liệu.} [1] Y. Nesterov, \emph{Lectures on Convex Optimization}, 2nd ed., Springer, 2018. [2] J. Nocedal, S. J. Wright, \emph{Numerical Optimization}, 2nd ed., Springer, 2006. [3] D. C. Liu, J. Nocedal, ``On the limited memory BFGS method for large scale optimization'', \emph{Mathematical Programming}, 45, 503--528, 1989.\par}
 

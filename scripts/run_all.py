@@ -402,6 +402,31 @@ def thuc_hien_mot_run(
     return row_kq, row_ct, row_ss
 
 
+def _tao_dong_ket_qua_tach_sai_so(r: dict[str, Any]) -> dict[str, Any]:
+    """Đổi một dòng quét tol / Ridge so với SVD sang 7 cột bắt buộc của ket_qua.csv.
+
+    Hai thí nghiệm này chỉ tách nguồn sai số, không đo chi phí, nên cột thời gian và
+    bộ nhớ để trống (chi phí của cùng thuật toán đã có ở các dòng quet_kappa, quet_n).
+    """
+    ghi_chu = (
+        f"phu_trach=NguyenThaoAnh;loai_tn={r['loai_tn']};tham_so={r['nhan_tham_so']};"
+        f"seed={r['seed']};kappa={r['kappa']:.4g}"
+    )
+    if r["loai_tn"] == "ridge_normal_vs_svd":
+        ghi_chu += ";sai_so=nghiem_phuong_trinh_chuan_so_voi_SVD"
+    else:
+        ghi_chu += f";iter={r['so_vong_lap']};hoi_tu={bool(r['hoi_tu'])}"
+    return {
+        "phuong_an": r["phuong_an"],
+        "bai_toan": r["bai_toan"],
+        "kich_co": r["kich_co"],
+        "sai_so": f"{r['sai_so_tong']:.10e}",
+        "thoi_gian_s": "",
+        "bo_nho_byte": "",
+        "ghi_chu": f"{ghi_chu};khong_do_chi_phi",
+    }
+
+
 def _tao_dong_tn_nghich(
     nhom_tn: str,
     rc: dict[str, Any],
@@ -924,6 +949,7 @@ def ve_hinh_tn_nghich_nesterov(
 
     fig, ax = plt.subplots(figsize=(6.8, 4.6))
     bars = ax.bar(nhan_list, means, color=[MAU_PHUONG_AN["nesterov"] if h >= 99.9 else "#d62728" for h in hts])
+    ax.set_ylim(0.0, 1.15 * max(means))
     for bar, m_val, h_val in zip(bars, means, hts):
         ax.text(
             bar.get_x() + bar.get_width() / 2.0,
@@ -1071,6 +1097,9 @@ def main() -> None:
     tach_ss_tol = chay_quet_tol(cfg, phuong_an_list=pa_tach_tol)
     tach_ss_ridge_ext = chay_ridge_normal_vs_svd(cfg)
     tach_ss_all = tach_ss_kappa_n + tach_ss_tol + tach_ss_ridge_ext
+
+    # Nối vào cuối để ket_qua.csv chứa mọi số liệu đo được (mục 5.3 của đề)
+    ket_qua_rows += [_tao_dong_ket_qua_tach_sai_so(r) for r in tach_ss_tol + tach_ss_ridge_ext]
 
     # Tổng hợp độ phức tạp & khoảng tin cậy
     do_phuc_tap_rows = tong_hop_do_phuc_tap(chi_tiet_rows, phuong_an_list=phuong_an_list)

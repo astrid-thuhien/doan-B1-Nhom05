@@ -18,8 +18,8 @@ pytest -q
 
 ## Thời gian chạy đã đo
 
-- `run_all.py`: ĐIỀN_SỐ giây (dòng "Hoàn tất sau ..." ở cuối màn hình), CPU ĐIỀN_TÊN_MÁY, BLAS 1 luồng.
-- `pytest -q`: ĐIỀN_SỐ giây.
+- `run_all.py`: 87,83 giây (dòng "Hoàn tất sau ..." ở cuối màn hình), CPU 12th Gen Intel Core i5-1240P, BLAS 1 luồng.
+- `pytest -q`: 2,30 giây.
 
 ## Thư viện dùng cho phần thuật toán
 

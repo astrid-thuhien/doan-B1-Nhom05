@@ -363,3 +363,10 @@ def test_tach_nguon_sai_so_va_bat_loi_co_y():
     assert ss_none["phan_du_tuong_doi"] == pytest.approx(0.5)
     assert np.isinf(ss_inf["sai_so_tong"]) and np.isinf(ss_inf["sai_so_toi_uu"])
     assert np.isnan(ss_nan["sai_so_tong"]) and np.isnan(ss_nan["sai_so_toi_uu"])
+
+def test_sai_so_tong_khop_tinh_tay():
+    """x*=(3,4), x_hat=(3.3,4.4): ||x_hat-x*||/||x*|| = 0.5/5 = 0.1."""
+    bt = tao_bac_hai_tuy_chinh(np.eye(2), np.array([3.0, 4.0]))
+    kq = KetQua(x=np.array([3.3, 4.4]), so_vong_lap=1, hoi_tu=False,
+                grad_norm_cuoi=0.1, f_cuoi=0.0)
+    assert tach_nguon_sai_so(bt, kq)["sai_so_tong"] == pytest.approx(0.1, rel=1e-12)

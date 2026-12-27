@@ -395,7 +395,7 @@ $10^8$ & 261,8 & $7{,}61 \times 10^{-7}$ & $4{,}79 \times 10^{-1}$ \\
 \label{fig:nghich}
 \end{figure}
 
-\textbf{Các thuật toán khác ở cùng mức $\kappa$} (\texttt{results/so\_sanh\_kappa\_lon.csv}, trần 60\,000 vòng). Dừng sớm ảo không chỉ xảy ra với CG. Ở $\kappa=10^6$ và $10^8$, L-BFGS báo hội tụ sau 2\,170 và 3\,850 vòng nhưng nghiệm còn sai 1,53\% và 35,6\%. Nesterov sai ít nhất (0,59\% và 4,06\%) nhưng cần 5\,225 và 31\,641 vòng, và được cho sẵn $\mu$ đúng. GD chạm trần ở cả hai mức.
+\textbf{Các thuật toán khác ở cùng mức $\kappa$} (\texttt{results/so\_sanh\_kappa\_lon.csv}, trần 60\,000 vòng). Dừng sớm ảo không chỉ xảy ra với CG. Ở $\kappa=10^6$ và $10^8$, L-BFGS báo hội tụ sau 2\,170 và 3\,850 vòng nhưng nghiệm còn sai 1,53\% và 35,6\%. Nesterov sai ít nhất (0,59\% và 4,06\%) nhưng cần 5\,225 và 31\,641 vòng, và được cho sẵn $\mu$ đúng. GD chạm trần ở cả hai mức. Như vậy CG, phương án ít vòng nhất, lại thua Nesterov và L-BFGS về sai số ở cả 5 hạt giống: nó dừng sớm nhất vì tiêu chuẩn dừng chỉ nhìn gradient, trong khi sai số theo các hướng phẳng vẫn còn lớn.
 
 \textbf{Nesterov khi biết sai $\mu$ (\texttt{nesterov\_sai\_mu}, phụ trách: Nguyễn Thị Thu Hiền).} Ở $\kappa=10^4$, Nesterov với $\mu$ đúng cần 735,8 vòng; với $\hat\mu=0{,}01\mu$ cần 5\,201 vòng (quán tính thừa gây dao động), với $\hat\mu=10\mu$ cần 2\,485 vòng (quán tính thiếu). Đặc tính gây thua ở đây là sai lệch của $\mu$, không phải $\kappa$.
 

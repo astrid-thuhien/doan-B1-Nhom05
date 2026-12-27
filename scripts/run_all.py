@@ -26,6 +26,7 @@ os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
 os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")
 
 import argparse
+import csv
 import json
 import platform
 import sys
@@ -631,7 +632,22 @@ def chay_thuc_nghiem(
 
     return ket_qua_rows, chi_tiet_rows, tach_ss_rows, tn_nghich_rows
 
-
+def chay_so_sanh_kappa_lon(cfg, phuong_an_list):
+    """Chạy cả 4 thuật toán, cùng tiêu chuẩn dừng, trên kappa rất lớn."""
+    cfg_nghich = cfg["thi_nghiem_nghich"]
+    cfg_ss = cfg_nghich["so_sanh_kappa_lon"]
+    ket_qua, chi_tiet = [], []
+    for seed in cfg["chay_chung"]["seeds"]:
+        for kappa in cfg_ss["kappa"]:
+            kf = float(kappa)
+            bt = tao_bac_hai_trai_deu(int(cfg_nghich["kich_thuoc_n"]), kf, int(seed), xoay_truc=True)
+            for pa in phuong_an_list:
+                rk, rc, _ = thuc_hien_mot_run(
+                    "so_sanh_kappa_lon", f"kappa={kf:g}", pa, bt, int(seed), cfg, int(cfg_ss["max_iter"])
+                )
+                ket_qua.append(rk)
+                chi_tiet.append(rc)
+    return ket_qua, chi_tiet
 # ============================================================
 # Tổng hợp độ phức tạp & khoảng tin cậy
 # ============================================================

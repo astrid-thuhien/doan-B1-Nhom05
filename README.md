@@ -16,6 +16,10 @@ python scripts/run_all.py --config config.yaml
 pytest -q
 ```
 
+## Sổ tay Jupyter
+
+`Nhom05_DoAn.ipynb` chạy lại toàn bộ thí nghiệm và trình bày theo các bước của khung đồ án. Mở tệp tại thư mục gốc, chọn kernel của môi trường đã cài `requirements.txt`, rồi chọn Restart và Run All. Sổ tay lấy hạt giống từ `config.yaml`, chỉ đọc `results/` và không ghi đè thư mục này.
+
 ## Thời gian chạy đã đo
 
 - `run_all.py`: 87,83 giây (dòng "Hoàn tất sau ..." ở cuối màn hình), CPU 12th Gen Intel Core i5-1240P, BLAS 1 luồng.
@@ -36,7 +40,11 @@ Mọi thuật toán dùng chung một tiêu chuẩn dừng: `||g_k||_2 <= tol * 
 
 ## Kết quả chính
 
-Độ dốc của số vòng lặp theo κ trên thang log-log, bài toán bậc hai phổ trải đều
+**Kết quả chính của nhóm là đồ thị `results/hinh_vong_lap_theo_kappa.png`** (Hình 2 trong báo cáo): số vòng lặp theo κ.
+
+![Kết quả chính: số vòng lặp theo κ](results/hinh_vong_lap_theo_kappa.png)
+
+Bảng dưới đây ghi độ dốc đọc từ đồ thị này. Độ dốc của số vòng lặp theo κ trên thang log-log, bài toán bậc hai phổ trải đều
 (`results/do_phuc_tap.csv`, dòng `vong_lap_theo_kappa`):
 
 | Thuật toán | Lý thuyết | Đo được |

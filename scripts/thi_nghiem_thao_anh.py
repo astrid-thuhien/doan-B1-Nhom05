@@ -1004,6 +1004,7 @@ def main() -> None:
     out_dir = Path(out_dir_str)
     if not out_dir.is_absolute():
         out_dir = ROOT_DIR / out_dir
+    out_dir = out_dir / "rieng_thao_anh"  # không ghi đè số liệu chính thức
     out_dir.mkdir(parents=True, exist_ok=True)
     muc_tin_cay = float(cfg["chay_chung"].get("muc_tin_cay", 0.95))
 

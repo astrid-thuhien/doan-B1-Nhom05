@@ -44,7 +44,7 @@ Mọi thuật toán dùng chung một tiêu chuẩn dừng: `||g_k||_2 <= tol * 
 | Hạ gradient | 1 | 0,886 |
 | Nesterov | 0,5 | 0,453 |
 | CG | 0,5 (cận trên) | 0,300 |
-| L-BFGS | không có bậc lý thuyết theo κ | 0,423 |
+| L-BFGS | không có bậc lý thuyết theo κ | 0,426 |
 
 ## Tính tái lập
 

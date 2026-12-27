@@ -726,7 +726,7 @@ def ve_hinh_tach_sai_so(
     if k_all:
         order = np.argsort(k_all)
         ax.loglog(np.array(k_all)[order], np.array(san_all)[order], ":", color="black", label=r"Sàn $\kappa \cdot \varepsilon_{\mathrm{máy}}$")
-    ax.set_title(r"Ridge: phương trình chuẩn ($X^	op X$) vs SVD")
+    ax.set_title(r"Ridge: phương trình chuẩn ($X^\top X$) vs SVD")
     ax.set_xlabel(r"Số điều kiện $\kappa(H_f)$ (TB theo nhóm)")
     ax.grid(True, which="both", linestyle="--", alpha=0.35)
     ax.legend(fontsize=7.6)

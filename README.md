@@ -4,7 +4,7 @@
 - **Nhóm:** Nhóm 05
 - **Thành viên & Phương án phụ trách:**
   - **Nguyễn Thảo Anh (24110001):** Hạ gradient bước cố định tự cài và Gradient liên hợp từ thư viện; dựng hàm bậc hai và hồi quy Ridge đối chứng bằng SVD, thí nghiệm nghịch.
-  - **Nguyễn Thị Thu Hiền (24110016):** Gia tốc Nesterov tự cài và L-BFGS từ thư viện; dựng hồi quy Logistic L2 đối chứng bằng Newton, đo chi phí và định lượng bất định.
+  - **Nguyễn Thị Thu Hiền (24110016):** Gia tốc Nesterov tự cài và L-BFGS từ thư viện; dựng hồi quy Logistic L2 đối chứng bằng Newton, đo chi phí và định lượng bất định; tổng hợp sổ tay Jupyter, chạy lần cuối lấy số liệu, ghép và định dạng báo cáo.
 
 ## Cài đặt và chạy lại toàn bộ
 

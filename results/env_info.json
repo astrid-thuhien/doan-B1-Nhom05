@@ -1,0 +1,20 @@
+{
+  "python": "3.12.4 (tags/v3.12.4:8e8a4ba, Jun  6 2024, 19:30:16) [MSC v.1940 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "so_nhan_cpu": 16,
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "pyyaml": "6.0.4",
+  "matplotlib": "3.11.2",
+  "blas_threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "cg_linear_fn": "scipy.sparse.linalg.cg",
+  "cg_nonlinear_fn": "scipy.optimize.minimize(method='CG')",
+  "lbfgs_fn": "scipy.optimize.minimize(method='L-BFGS-B')"
+}

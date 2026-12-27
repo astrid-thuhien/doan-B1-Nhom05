@@ -304,8 +304,199 @@ def chay_nonlinear_cg(
 
 
 # --- PHẦN CỦA NGUYỄN THỊ THU HIỀN (24110016) ---
-# Thu Hiền bổ sung chay_nesterov(...) và chay_lbfgs(...) trả về cùng KetQua,
-# rồi gắn hai nhánh "nesterov" và "lbfgs" vào chay_thuat_toan() dưới đây.
+
+
+# Gia tốc Nesterov cho hàm lồi mạnh (tự cài)
+def chay_nesterov(
+    bai_toan: BaiToan,
+    tol: float,
+    max_iter: int,
+    params: dict[str, Any] | None = None,
+    x0: np.ndarray | None = None,
+    ghi_lich_su: bool = False,
+) -> KetQua:
+    """Gia tốc Nesterov với hệ số quán tính cố định.
+
+        x_{k+1} = y_k - (1/L) * grad f(y_k)
+        y_{k+1} = x_{k+1} + beta * (x_{k+1} - x_k)
+        beta    = (sqrt(kappa) - 1) / (sqrt(kappa) + 1),  kappa = L / mu
+
+    Mỗi vòng chỉ tính gradient một lần, tại y_k. Vì vậy điều kiện dừng chung
+    ||g|| <= tol * ||g_0|| được kiểm tra tại y_k, và y_k cũng là nghiệm trả về.
+    """
+    _kiem_tra_tham_so_dung(tol, max_iter)
+    cfg = (params or {}).get("nesterov") or {}
+
+    che_do = str(cfg.get("che_do_mu", "dung"))
+    if che_do == "dung":
+        he_so_mu = 1.0
+    elif che_do == "nhan_he_so":
+        he_so_mu = float(cfg.get("he_so_mu", 1.0))
+    else:
+        raise ValueError(f"nesterov.che_do_mu không hợp lệ: {che_do}")
+    if he_so_mu <= 0.0 or not np.isfinite(he_so_mu):
+        raise ValueError("nesterov.he_so_mu phải là số dương hữu hạn")
+
+    # Chặn mu_dung <= L để beta không âm khi ước lượng mu quá lớn
+    mu_dung = min(he_so_mu * bai_toan.mu, bai_toan.L)
+    can_kappa = float(np.sqrt(bai_toan.L / mu_dung))
+    beta = (can_kappa - 1.0) / (can_kappa + 1.0)
+    alpha = 1.0 / bai_toan.L
+    ghi_chu = f"bien_the=nesterov_loi_manh;che_do_mu={che_do};he_so_mu={he_so_mu:g};beta={beta:.6g}"
+
+    x = _lay_x0(bai_toan, x0)
+    y = x.copy()
+    g = bai_toan.grad(y)
+    g0_norm = float(np.linalg.norm(g))
+    if g0_norm == 0.0:
+        return KetQua(
+            x=y,
+            so_vong_lap=0,
+            hoi_tu=True,
+            grad_norm_cuoi=0.0,
+            f_cuoi=float(bai_toan.f(y)),
+            lich_su_grad=[0.0] if ghi_lich_su else None,
+            ghi_chu_them=ghi_chu,
+        )
+
+    nguong = tol * g0_norm
+    lich_su = [1.0] if ghi_lich_su else None
+    g_norm = g0_norm
+    hoi_tu = False
+    so_vong = 0
+
+    for k in range(1, max_iter + 1):
+        x_moi = y - alpha * g
+        y = x_moi + beta * (x_moi - x)
+        x = x_moi
+        g = bai_toan.grad(y)
+        g_norm = float(np.linalg.norm(g))
+        so_vong = k
+
+        if not np.isfinite(g_norm):
+            if lich_su is not None:
+                lich_su.append(float("inf"))
+            return KetQua(
+                x=y,
+                so_vong_lap=k,
+                hoi_tu=False,
+                grad_norm_cuoi=float("inf"),
+                f_cuoi=float("inf"),
+                lich_su_grad=lich_su,
+                ghi_chu_them=f"{ghi_chu};phan_ky=True",
+            )
+        if lich_su is not None:
+            lich_su.append(g_norm / g0_norm)
+        if g_norm <= nguong:
+            hoi_tu = True
+            break
+
+    return KetQua(
+        x=y,
+        so_vong_lap=so_vong,
+        hoi_tu=hoi_tu,
+        grad_norm_cuoi=g_norm / g0_norm,
+        f_cuoi=float(bai_toan.f(y)),
+        lich_su_grad=lich_su,
+        ghi_chu_them=ghi_chu,
+    )
+
+
+# L-BFGS (scipy.optimize.minimize method='L-BFGS-B', không đặt ràng buộc biên)
+def chay_lbfgs(
+    bai_toan: BaiToan,
+    tol: float,
+    max_iter: int,
+    params: dict[str, Any] | None = None,
+    x0: np.ndarray | None = None,
+    ghi_lich_su: bool = False,
+) -> KetQua:
+    """L-BFGS của SciPy, tắt điều kiện dừng riêng để dùng ||g||_2 <= tol * ||g_0||_2."""
+    _kiem_tra_tham_so_dung(tol, max_iter)
+    cfg = (params or {}).get("lbfgs") or {}
+    maxcor = int(cfg.get("maxcor", 10))
+    if maxcor < 1:
+        raise ValueError("lbfgs.maxcor phải >= 1")
+    ghi_chu = f"bien_the=lbfgs;maxcor={maxcor}"
+
+    x_init = _lay_x0(bai_toan, x0)
+    g0_norm = float(np.linalg.norm(bai_toan.grad(x_init)))
+    if g0_norm == 0.0 or max_iter == 0:
+        ti_le_dau = 0.0 if g0_norm == 0.0 else 1.0
+        return KetQua(
+            x=x_init,
+            so_vong_lap=0,
+            hoi_tu=g0_norm == 0.0,
+            grad_norm_cuoi=ti_le_dau,
+            f_cuoi=float(bai_toan.f(x_init)),
+            lich_su_grad=[ti_le_dau] if ghi_lich_su else None,
+            ghi_chu_them=ghi_chu,
+        )
+
+    nguong = tol * g0_norm
+    lich_su = [1.0] if ghi_lich_su else None
+    so_buoc = 0
+    x_cuoi = x_init.copy()
+    trang_thai = ""
+
+    # Nhớ gradient vừa tính để callback khỏi phải tính lại tại cùng một điểm
+    x_nho = x_init.copy()
+    g_norm_nho = g0_norm
+
+    def ham_va_grad(x: np.ndarray) -> tuple[float, np.ndarray]:
+        nonlocal x_nho, g_norm_nho
+        g = bai_toan.grad(x)
+        x_nho = np.array(x, dtype=np.float64, copy=True)
+        g_norm_nho = float(np.linalg.norm(g))
+        return bai_toan.f(x), g
+
+    def callback(xk: np.ndarray) -> None:
+        nonlocal so_buoc, x_cuoi, trang_thai
+        so_buoc += 1
+        x_cuoi = np.array(xk, dtype=np.float64, copy=True)
+        if np.array_equal(x_cuoi, x_nho):
+            g_norm = g_norm_nho
+        else:
+            g_norm = float(np.linalg.norm(bai_toan.grad(x_cuoi)))
+        if lich_su is not None:
+            lich_su.append(g_norm / g0_norm)
+        if not np.isfinite(g_norm):
+            trang_thai = "phan_ky"
+            raise _DatNguongDung()
+        if g_norm <= nguong:
+            trang_thai = "callback_stop"
+            raise _DatNguongDung()
+
+    try:
+        res = minimize(
+            ham_va_grad,
+            x_init,
+            jac=True,
+            method="L-BFGS-B",
+            callback=callback,
+            options={
+                "maxcor": maxcor,
+                "maxiter": max_iter,
+                "maxfun": 25 * max_iter + 100,  # để maxiter mới là giới hạn thật
+                "ftol": 0.0,  # tắt dừng theo mức giảm của f
+                "gtol": 0.0,  # tắt dừng theo ||g||_inf
+            },
+        )
+        x_cuoi = np.array(res.x, dtype=np.float64, copy=True)
+        trang_thai = f"status={res.status}"
+    except _DatNguongDung:
+        pass
+
+    ti_le = float(np.linalg.norm(bai_toan.grad(x_cuoi))) / g0_norm
+    return KetQua(
+        x=x_cuoi,
+        so_vong_lap=so_buoc,
+        hoi_tu=bool(np.isfinite(ti_le) and ti_le <= tol),
+        grad_norm_cuoi=ti_le,
+        f_cuoi=float(bai_toan.f(x_cuoi)),
+        lich_su_grad=lich_su,
+        ghi_chu_them=f"{ghi_chu};{trang_thai}",
+    )
 
 
 def chay_thuat_toan(
@@ -340,6 +531,24 @@ def chay_thuat_toan(
             bai_toan,
             tol=tol,
             max_iter=max_iter,
+            x0=x0,
+            ghi_lich_su=ghi_lich_su,
+        )
+    if phuong_an == "nesterov":
+        return chay_nesterov(
+            bai_toan,
+            tol=tol,
+            max_iter=max_iter,
+            params=params,
+            x0=x0,
+            ghi_lich_su=ghi_lich_su,
+        )
+    if phuong_an == "lbfgs":
+        return chay_lbfgs(
+            bai_toan,
+            tol=tol,
+            max_iter=max_iter,
+            params=params,
             x0=x0,
             ghi_lich_su=ghi_lich_su,
         )

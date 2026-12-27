@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 import numpy as np
+from scipy.special import expit
 
 
 # [C02] Khuôn dữ liệu chung cho cả 3 họ bài toán (Bậc hai, Ridge, Logistic L2)
@@ -331,8 +332,142 @@ def tao_bac_hai_tuy_chinh(
 
 
 # --- PHẦN CỦA NGUYỄN THỊ THU HIỀN (24110016) ---
-# Thu Hiền bổ sung hàm tao_logistic_l2(...) (đối chứng Newton float64) trả về cùng BaiToan,
-# đặt matvec=None để bộ điều phối CG tự chuyển sang Nonlinear CG.
+
+
+def _newton_logistic(
+    X: np.ndarray,
+    y: np.ndarray,
+    lam: float,
+    tol: float,
+    max_iter: int = 100,
+) -> tuple[np.ndarray, int, float]:
+    """Nghiệm đối chứng của Logistic L2 bằng Newton có lùi bước, toàn bộ ở float64.
+
+    Mỗi bước giải H(w) p = -g(w), rồi giảm t = 1, 1/2, 1/4, ... tới khi ||g|| giảm đủ.
+    Trả về (w, số bước Newton, ||g(w)||_2 / ||g(0)||_2).
+    """
+    m, n = X.shape
+    I = np.eye(n, dtype=np.float64)
+
+    def tinh_grad(w: np.ndarray) -> np.ndarray:
+        return X.T @ (expit(X @ w) - y) / m + lam * w
+
+    w = np.zeros(n, dtype=np.float64)
+    g = tinh_grad(w)
+    g0_norm = float(np.linalg.norm(g))
+    if g0_norm == 0.0:
+        return w, 0, 0.0
+    g_norm = g0_norm
+
+    so_buoc = 0
+    while so_buoc < max_iter and g_norm > tol * g0_norm:
+        p = expit(X @ w)
+        d = p * (1.0 - p)
+        H = (X.T * d) @ X / m + lam * I
+        huong = np.linalg.solve(H, -g)
+
+        t = 1.0
+        da_giam = False
+        while t > 1e-10:
+            w_moi = w + t * huong
+            g_moi = tinh_grad(w_moi)
+            g_moi_norm = float(np.linalg.norm(g_moi))
+            if g_moi_norm <= (1.0 - 1e-4 * t) * g_norm:
+                da_giam = True
+                break
+            t *= 0.5
+        if not da_giam:
+            break  # ||g|| đã chạm sàn làm tròn, không giảm thêm được
+
+        w, g, g_norm = w_moi, g_moi, g_moi_norm
+        so_buoc += 1
+
+    ti_le = g_norm / g0_norm
+    if ti_le > max(tol, 1e-10):
+        raise RuntimeError(f"Newton chưa đủ chính xác để làm đối chứng: ||g||/||g0|| = {ti_le:.2e}")
+    return w, so_buoc, ti_le
+
+
+def tao_logistic_l2(
+    n: int,
+    seed: int,
+    m_ratio: float = 2.0,
+    lam: float = 0.1,
+    rho: float = 0.9,
+    do_lech_thang: float = 10.0,
+    newton_tol: float = 1e-12,
+) -> BaiToan:
+    """Hồi quy Logistic có phạt L2, nhãn y thuộc {0, 1}.
+
+    f(w) = 1/m * sum_i [log(1 + exp(x_i^T w)) - y_i x_i^T w] + lam/2 ||w||_2^2
+    Dữ liệu X có tương quan (rho) và lệch thang (do_lech_thang) giống bài Ridge.
+    """
+    if n < 1:
+        raise ValueError("n phải >= 1")
+    if m_ratio <= 0.0:
+        raise ValueError("m_ratio phải > 0")
+    if lam <= 0.0:
+        raise ValueError("lam phải > 0 để hàm lồi mạnh")
+    if not (0.0 <= rho < 1.0):
+        raise ValueError("rho phải nằm trong [0, 1)")
+    if do_lech_thang < 1.0:
+        raise ValueError("do_lech_thang phải >= 1.0")
+    if newton_tol <= 0.0:
+        raise ValueError("newton_tol phải > 0")
+
+    rng = np.random.default_rng(seed)
+    m = max(int(round(m_ratio * n)), 2)
+
+    u = rng.standard_normal((m, 1))
+    Z = rng.standard_normal((m, n))
+    scales = np.geomspace(1.0, float(do_lech_thang), n)
+    X = (np.sqrt(rho) * u + np.sqrt(1.0 - rho) * Z) * scales
+
+    # w_that chỉ dùng để sinh nhãn; nghiệm đối chứng là w_newton.
+    # Chia sqrt(n) để x_i^T w_that không lớn dần theo n (nhãn vẫn có nhiễu).
+    w_that = rng.standard_normal(n) / (scales * np.sqrt(n))
+    y = (rng.random(m) < expit(X @ w_that)).astype(np.float64)
+
+    w_newton, so_buoc_newton, grad_newton = _newton_logistic(X, y, lam, newton_tol)
+
+    # Hessian: H(w) = X^T D X / m + lam I, D = diag(p(1-p)), 0 < p(1-p) <= 1/4.
+    # Suy ra lam I <= H(w) <= (sigma_max(X)^2 / (4m) + lam) I với mọi w.
+    sigma_max = float(np.linalg.norm(X, 2))
+    L = 0.25 * sigma_max**2 / m + lam
+    mu = float(lam)
+
+    # Số điều kiện của Hessian ngay tại nghiệm, ghi thêm để đối chiếu với cận L/mu
+    p_sao = expit(X @ w_newton)
+    H_sao = (X.T * (p_sao * (1.0 - p_sao))) @ X / m + lam * np.eye(n, dtype=np.float64)
+    tri_rieng = np.linalg.eigvalsh(H_sao)
+    kappa_tai_nghiem = float(tri_rieng[-1] / tri_rieng[0])
+
+    def ham_f(w: np.ndarray) -> float:
+        z = X @ w
+        # logaddexp(0, z) = log(1 + e^z) nhưng không tràn số khi z lớn
+        return float(np.mean(np.logaddexp(0.0, z) - y * z) + 0.5 * lam * (w @ w))
+
+    def ham_grad(w: np.ndarray) -> np.ndarray:
+        return X.T @ (expit(X @ w) - y) / m + lam * w
+
+    return BaiToan(
+        ten="logistic_l2",
+        kich_co=n,
+        f=ham_f,
+        grad=ham_grad,
+        x0=np.zeros(n, dtype=np.float64),
+        x_star=w_newton,
+        L=L,
+        mu=mu,
+        kappa=L / mu,
+        bo_nho_bai_toan_byte=int(X.nbytes + y.nbytes),
+        matvec=None,  # Hessian phụ thuộc w nên CG tự chuyển sang bản phi tuyến
+        ghi_chu_them=(
+            f"m={m};rho={rho};lech_thang={do_lech_thang};lam={lam};"
+            f"kappa_tai_nghiem={kappa_tai_nghiem:.4g};"
+            f"newton_buoc={so_buoc_newton};newton_grad={grad_newton:.1e}"
+        ),
+    )
 
 
 if __name__ == "__main__":

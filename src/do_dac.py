@@ -1,5 +1,15 @@
 from __future__ import annotations
 
+import json
+import os
+import platform
+import sys
+import time
+import tracemalloc
+from importlib.metadata import version
+from pathlib import Path
+from typing import Any, Callable
+
 import numpy as np
 from scipy import stats
 
@@ -148,11 +158,131 @@ def hoi_quy_log_log_co_loc(
 
 
 # --- PHẦN CỦA NGUYỄN THỊ THU HIỀN (24110016) ---
-# Thu Hiền bổ sung:
-# - do_thoi_gian_va_bo_nho(ham_chay)   (perf_counter tách lượt khỏi tracemalloc)
-# - khoang_tin_cay_t(gia_tri, muc_tin_cay=0.95)
-# - khoang_tin_cay_bootstrap(gia_tri, seed=0, n_boot=2000, muc_tin_cay=0.95)
-# - luu_thong_tin_moi_truong(duong_dan)
+
+
+def do_thoi_gian_va_bo_nho(
+    ham_chay: Callable[[], Any],
+    so_lan_do: int = 3,
+    nguong_chay_lau_s: float = 0.2,
+) -> tuple[Any, float, int]:
+    """Trả về (kết quả, thời gian giây, bộ nhớ đỉnh byte) của một lần gọi ham_chay().
+
+    - Thời gian: trung vị của so_lan_do lượt bấm giờ, để một lượt bị hệ điều hành chen
+      ngang không làm hỏng số đo. Lượt nào đã dài hơn nguong_chay_lau_s thì không lặp nữa.
+    - Bộ nhớ: đo ở một lượt riêng, vì tracemalloc làm chương trình chậm đi rõ rệt.
+      Đây là bộ nhớ thuật toán cấp phát thêm, không gồm dữ liệu bài toán có sẵn.
+    """
+    if so_lan_do < 1:
+        raise ValueError("so_lan_do phải >= 1")
+
+    cac_lan: list[float] = []
+    ket_qua: Any = None
+    for _ in range(so_lan_do):
+        bat_dau = time.perf_counter()
+        ket_qua = ham_chay()
+        cac_lan.append(time.perf_counter() - bat_dau)
+        if cac_lan[-1] > nguong_chay_lau_s:
+            break
+
+    tracemalloc.start()
+    try:
+        ham_chay()
+        _, dinh_byte = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    return ket_qua, float(np.median(cac_lan)), int(dinh_byte)
+
+
+def khoang_tin_cay_t(
+    gia_tri: list[float] | np.ndarray,
+    muc_tin_cay: float = 0.95,
+) -> dict[str, float | int]:
+    """Khoảng tin cậy Student-t cho trung bình: tb ± t_{n-1} * s / sqrt(n).
+
+    Giả định: các hạt giống độc lập và giá trị đo có phân phối gần chuẩn.
+    Giá trị nan/inf (lượt phân kỳ) bị loại; n_mau là số giá trị còn lại.
+    """
+    if not (0.0 < muc_tin_cay < 1.0):
+        raise ValueError("muc_tin_cay phải nằm trong (0, 1)")
+    arr = np.asarray(gia_tri, dtype=np.float64)
+    arr = arr[np.isfinite(arr)]
+    n = int(arr.size)
+    nan = float("nan")
+    if n == 0:
+        return {"trung_binh": nan, "do_lech_chuan": nan, "ci_thap": nan, "ci_cao": nan, "n_mau": 0}
+
+    tb = float(np.mean(arr))
+    if n == 1:
+        # Một mẫu thì không ước lượng được độ phân tán, nên không có khoảng tin cậy
+        return {"trung_binh": tb, "do_lech_chuan": nan, "ci_thap": nan, "ci_cao": nan, "n_mau": 1}
+
+    s = float(np.std(arr, ddof=1))
+    t_toi_han = float(stats.t.ppf(0.5 + muc_tin_cay / 2.0, df=n - 1))
+    bien = t_toi_han * s / float(np.sqrt(n))
+    return {
+        "trung_binh": tb,
+        "do_lech_chuan": s,
+        "ci_thap": tb - bien,
+        "ci_cao": tb + bien,
+        "n_mau": n,
+    }
+
+
+def khoang_tin_cay_bootstrap(
+    gia_tri: list[float] | np.ndarray,
+    seed: int = 0,
+    n_boot: int = 2000,
+    muc_tin_cay: float = 0.95,
+) -> tuple[float, float]:
+    """Khoảng tin cậy bootstrap phân vị cho trung bình, không cần giả định phân phối chuẩn.
+
+    Lấy mẫu lại có hoàn lại n_boot lần, tính trung bình mỗi lần, rồi lấy hai phân vị.
+    Lưu ý: với cỡ mẫu nhỏ (5 hạt giống), khoảng này thường hẹp hơn mức cần có.
+    """
+    if not (0.0 < muc_tin_cay < 1.0):
+        raise ValueError("muc_tin_cay phải nằm trong (0, 1)")
+    if n_boot < 1:
+        raise ValueError("n_boot phải >= 1")
+    arr = np.asarray(gia_tri, dtype=np.float64)
+    arr = arr[np.isfinite(arr)]
+    if arr.size < 2:
+        return float("nan"), float("nan")
+
+    rng = np.random.default_rng(seed)
+    chi_so = rng.integers(0, arr.size, size=(n_boot, arr.size))
+    trung_binh_boot = arr[chi_so].mean(axis=1)
+    duoi = (1.0 - muc_tin_cay) / 2.0
+    thap, cao = np.quantile(trung_binh_boot, [duoi, 1.0 - duoi])
+    return float(thap), float(cao)
+
+
+def luu_thong_tin_moi_truong(duong_dan: str | Path) -> None:
+    """Ghi phiên bản Python, thư viện, hệ điều hành và số luồng BLAS ra tệp JSON."""
+    bien_luong = (
+        "OMP_NUM_THREADS",
+        "OPENBLAS_NUM_THREADS",
+        "MKL_NUM_THREADS",
+        "NUMEXPR_NUM_THREADS",
+        "VECLIB_MAXIMUM_THREADS",
+    )
+    thong_tin = {
+        "python": sys.version,
+        "platform": platform.platform(),
+        "processor": platform.processor(),
+        "so_nhan_cpu": os.cpu_count(),
+        "numpy": version("numpy"),
+        "scipy": version("scipy"),
+        "pyyaml": version("pyyaml"),
+        "matplotlib": version("matplotlib"),
+        "blas_threads": {ten: os.environ.get(ten) for ten in bien_luong},
+        "cg_linear_fn": "scipy.sparse.linalg.cg",
+        "cg_nonlinear_fn": "scipy.optimize.minimize(method='CG')",
+        "lbfgs_fn": "scipy.optimize.minimize(method='L-BFGS-B')",
+    }
+    p = Path(duong_dan)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(thong_tin, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":

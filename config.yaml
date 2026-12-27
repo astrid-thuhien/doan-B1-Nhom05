@@ -61,3 +61,7 @@ thi_nghiem_thao_anh:
   ridge_lech_thang_sai_so: [1.0e1, 1.0e3, 1.0e5, 1.0e7, 1.0e8]
   ridge_lam_sai_so: 1.0e-12
   n_ridge_sai_so: 40
+
+    so_sanh_kappa_lon:
+    kappa: [1.0e6, 1.0e8]
+    max_iter: 60000

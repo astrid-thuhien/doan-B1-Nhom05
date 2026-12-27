@@ -6,3 +6,4 @@
 - **Nguyễn Thị Thu Hiền (24110016):**
   - Phương án số học phụ trách: Gia tốc Nesterov tự cài và L-BFGS từ thư viện.
   - Công việc chính: Dựng hồi quy Logistic L2 đối chứng bằng Newton, kiến trúc kho mã tái lập (`config.yaml`, `scripts/run_all.py`), đo chi phí thời gian và bộ nhớ đỉnh, định lượng bất định đa hạt giống và kiểm thử `pytest`; viết Mục 2, 4, 5, 6 (bảng quyết định) và 8 của báo cáo.
+  - Tổng hợp sản phẩm nộp: sổ tay `Nhom05_DoAn.ipynb`, `README.md`, chạy lần cuối để lấy số liệu trong `results/`, ghép và định dạng báo cáo.

@@ -11,3 +11,7 @@ trong `src/bai_toan.py` từ hạt giống ở `config.yaml` (`chay_chung.seeds`
 | Logistic L2 | `tao_logistic_l2` | Tương quan `rho`, độ lệch thang, λ | Newton float64, `newton_tol = 1e-12` |
 
 Cùng hạt giống và cùng tham số thì sinh ra cùng dữ liệu; `tests/` có kiểm thử cho điều này.
+
+## Giấy phép
+
+Dữ liệu do nhóm tự sinh, không dùng dữ liệu hay mô hình của bên thứ ba, nên không có ràng buộc giấy phép.
